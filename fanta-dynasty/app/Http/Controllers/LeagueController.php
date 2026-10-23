@@ -91,6 +91,17 @@ class LeagueController extends Controller
             $topQuotation = $topSigning ? ($topSigning->player->quotation ?? $topSigning->player->initial_value ?? 0) : 0;
             $topEuro = number_format(0.26 * (float)$topQuotation, 2, ',', '.') . ' €';
 
+            // Calcolo contratti in scadenza (contratto residuo di 1 anno)
+            $expiringContractsCount = Roster::where('user_id', $user->id)
+                ->where('league_id', $firstLeague->id)
+                ->where('contract_years', '<=', 1)
+                ->count();
+
+            // Calcolo Monte Ingaggi / Spesa totale rosa attuale
+            $monteIngaggi = Roster::where('user_id', $user->id)
+                ->where('league_id', $firstLeague->id)
+                ->sum('purchase_price');
+
             // Calcolo Top Giovane / Primavera (per quotazione)
 $allMyYoung = PrimaveraRoster::where('user_id', $user->id)->where('league_id', $firstLeague->id)->with('player')->get();
 // Se non ha primavera, cerca gli under 21 in prima squadra
