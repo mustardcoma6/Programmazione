@@ -165,15 +165,19 @@ class MarketController extends Controller
         $allTeams = [];
         foreach ($tutti as $s) {
             $rSum = Roster::where('user_id', $s->user_id)->where('league_id', $s->league_id)->with('player')->get()->sum(fn($r) => $r->player->quotation ?? 0);
-            $val = $inv + ($plus * ($rSum / $bench) * ($calcGol($s->games_played > 0 ? ($s->total_points / $s->games_played) : 0) / $maxGol));
-            
-            $prev = MarketValueHistory::where('user_id', $s->user_id)->where('matchday', '<', $s->games_played)->orderBy('matchday', 'desc')->first();
+            $val = round($inv + ($plus * ($rSum / $bench) * ($calcGol($s->games_played > 0 ? ($s->total_points / $s->games_played) : 0) / $maxGol)), 2);
+
+            $prev = MarketValueHistory::where('league_id', $s->league_id)
+                ->where('user_id', $s->user_id)
+                ->where('matchday', '<', $s->games_played)
+                ->orderByDesc('matchday')
+                ->first();
             $trend = ['dir' => 'stable', 'perc' => 0];
             if ($prev && $prev->value > 0) {
                 $diff = $val - $prev->value;
-                $trend = ['dir' => $diff > 0 ? 'up' : ($diff < 0 ? 'down' : 'stable'), 'perc' => round(abs(($diff / $prev->value) * 100), 1)];
+                $trend = ['dir' => $diff > 0 ? 'up' : ($diff < 0 ? 'down' : 'stable'), 'perc' => abs($diff / $prev->value) * 100];
             }
-            $allTeams[] = ['user_id' => $s->user_id, 'team_name' => $s->team_name, 'valore' => round($val, 2), 'trend' => $trend];
+            $allTeams[] = ['user_id' => $s->user_id, 'team_name' => $s->team_name, 'valore' => $val, 'trend' => $trend];
         }
         usort($allTeams, fn($a, $b) => $b['valore'] <=> $a['valore']);
 
@@ -182,7 +186,10 @@ class MarketController extends Controller
 
         return Inertia::render('Societa/Finanze', [
             'leagues' => $leagues, 'myData' => $lp, 'allTeams' => $allTeams, 
-            'history' => MarketValueHistory::where('user_id', $user->id)->orderBy('matchday', 'asc')->get(),
+            'history' => MarketValueHistory::where('league_id', $firstLeague->id)
+                ->where('user_id', $user->id)
+                ->orderBy('matchday')
+                ->get(),
             'stats' => [
                 'valore_monetario' => $myFin['valore'], 'trend' => $myFin['trend'],
                 'asset_quality_perc' => round((Roster::where('user_id', $user->id)->with('player')->get()->sum(fn($r) => $r->player->quotation ?? 0) / $bench) * 100, 1),

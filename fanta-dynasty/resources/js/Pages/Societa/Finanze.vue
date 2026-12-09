@@ -28,6 +28,20 @@ const formatEuro = (value) => {
     });
 };
 
+const trendPercentFormatter = new Intl.NumberFormat('it-IT', {
+    style: 'percent',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+    signDisplay: 'always',
+});
+
+const formatTrendPercent = (trend) => {
+    if (trend.perc < 0.01) return '<0,01%';
+
+    const signedPercent = trend.dir === 'down' ? -trend.perc : trend.perc;
+    return trendPercentFormatter.format(signedPercent / 100);
+};
+
 // Configurazione dei dati del grafico (Mapping corretto delle giornate)
 const chartData = {
     labels: Array.from({ length: 38 }, (_, i) => `G${i + 1}`),
@@ -101,11 +115,11 @@ const chartOptions = {
                         </p>
 
                         <!-- Trend Icon -->
-                        <div v-if="stats?.trend?.dir !== 'stable'" 
+                        <div v-if="stats?.trend?.perc > 0"
                              :class="stats?.trend?.dir === 'up' ? 'text-green-400' : 'text-red-500'"
                              class="flex flex-col items-center bg-white/5 p-4 rounded-3xl border border-white/10 backdrop-blur-sm min-w-[80px]">
                             <span class="text-xs mb-1">{{ stats?.trend?.dir === 'up' ? '▲' : '▼' }}</span>
-                            <span class="text-xl font-black font-mono">{{ stats?.trend?.perc }}%</span>
+                            <span class="text-xl font-black font-mono">{{ formatTrendPercent(stats.trend) }}</span>
                         </div>
                     </div>
                 </div>
@@ -176,11 +190,11 @@ const chartOptions = {
                                     <td class="p-4 text-right">
                                         <div class="flex items-center justify-end gap-2">
                                             <!-- Trend Team Classifica -->
-                                            <div v-if="team.trend?.dir !== 'stable'" 
+                                            <div v-if="team.trend?.perc > 0"
                                                  :class="team.trend?.dir === 'up' ? 'text-green-400' : 'text-red-500'" 
                                                  class="text-[10px] font-black flex items-center">
                                                 <span>{{ team.trend?.dir === 'up' ? '▲' : '▼' }}</span>
-                                                {{ team.trend?.perc }}%
+                                                {{ formatTrendPercent(team.trend) }}
                                             </div>
                                             <div class="text-white font-mono font-black text-xs">
                                                 {{ formatEuro(team.valore) }}€
