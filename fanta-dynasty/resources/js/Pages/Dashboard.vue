@@ -1,227 +1,326 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link } from '@inertiajs/vue3';
-import { computed } from 'vue';
 
-const props = defineProps({
-    leagues: Object,
+defineProps({
+    leagues: { type: Array, default: () => [] },
     myData: Object,
-    myPlayers: Array,
-    currentLineup: Object,
-    allParticipants: Array,
-    isMarketOpen: Boolean,
     stats: Object,
-    classifica: Array 
+    classifica: { type: Array, default: () => [] },
 });
 
-// Funzione formattazione Euro
-const formatEuro = (val) => {
-    return new Intl.NumberFormat('it-IT', {
-        style: 'currency',
-        currency: 'EUR',
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    }).format(val);
-};
-
-// Calcolo valore Euro Top Player uguale a La Mia Rosa (0.26 x Quotazione)
-const topPlayerEuroValue = computed(() => {
-    if (!props.myPlayers || props.myPlayers.length === 0) return '0,00 €';
-    const sorted = [...props.myPlayers].sort((a, b) => (b.purchase_price || 0) - (a.purchase_price || 0));
-    const top = sorted[0];
-    if (!top || !top.player) return '0,00 €';
-    const q = Number(top.player.quotation ?? top.player.initial_value ?? 0);
-    return (0.26 * q).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const currency = new Intl.NumberFormat('it-IT', {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
 });
+const number = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 2 });
+
+const formatRank = (rank) => typeof rank === 'number' ? `${rank}°` : '—';
+const formatNumber = (value) => value == null ? '—' : number.format(value);
 </script>
 
 <template>
     <Head title="Dashboard" />
     <AuthenticatedLayout>
-        <div class="py-10 px-4">
-            <div class="max-w-7xl mx-auto space-y-8">
-                
-                <!-- 1. INTESTAZIONE: SALUTO E RANKING -->
-                <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 px-2">
-                    <div>
-                        <h1 class="text-6xl font-black text-gray-900 tracking-tighter italic">Benvenuto Pres!</h1>
-                        <p class="text-xs text-blue-600 font-bold uppercase tracking-[0.4em] mt-2 ml-1">Dashboard Direzionale</p>
-                    </div>
-
-                    <div v-if="myData && stats" class="flex gap-4">
-                        <div class="bg-indigo-600 text-white px-6 py-3 rounded-3xl shadow-xl border-b-4 border-indigo-900 text-center min-w-[120px]">
-                            <p class="text-[10px] font-black uppercase text-indigo-200 tracking-widest">Ranking</p>
-                            <p class="text-3xl font-black">{{ stats.generalRank }}°</p>
+        <main class="dashboard">
+            <template v-if="myData">
+                <section class="hero" aria-labelledby="team-name">
+                    <div class="pitch" aria-hidden="true"></div>
+                    <div class="min-w-0">
+                        <p v-if="leagues[0]?.name" class="hero-label">{{ leagues[0].name }}</p>
+                        <h1 id="team-name" class="team-name">{{ myData.team_name }}</h1>
+                        <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+                            <span class="league-status">Lega attiva</span>
+                            <span v-if="leagues[0]?.invite_code" class="invite-code">
+                                Codice invito <strong>{{ leagues[0].invite_code }}</strong>
+                            </span>
                         </div>
-                        <div class="bg-gray-900 text-white px-6 py-3 rounded-3xl shadow-xl border-b-4 border-yellow-500 text-center min-w-[120px]">
-                            <p class="text-[10px] font-black uppercase text-yellow-500 tracking-widest">Ranking Crediti</p>
-                            <p class="text-3xl font-black">{{ stats.rank }}°</p>
+                        <Link v-if="stats?.expiringContracts > 0" :href="route('rosa.index')" class="contracts-link">
+                            {{ stats.expiringContracts }} {{ stats.expiringContracts === 1 ? 'contratto in scadenza' : 'contratti in scadenza' }} a fine stagione →
+                        </Link>
+                        <p v-else-if="stats?.expiringContracts === 0" class="mt-3 text-xs text-indigo-200">
+                            Nessun contratto in scadenza
+                        </p>
+                    </div>
+                    <div class="valuation">
+                        <h2 class="hero-label">Valore societario</h2>
+                        <p class="money">
+                            {{ stats?.valore_societario == null ? '—' : currency.format(stats.valore_societario) }}
+                        </p>
+                        <p class="text-sm text-indigo-200">Stima del prezzo di vendita</p>
+                    </div>
+                </section>
+
+                <dl class="metrics" aria-label="Ranking e risorse della società">
+                    <div class="metric">
+                        <span class="metric-icon" aria-hidden="true">↗</span>
+                        <div>
+                            <dt>Ranking storico</dt>
+                            <dd>{{ formatRank(stats?.generalRank) }}</dd>
                         </div>
                     </div>
-                </div>
+                    <div class="metric">
+                        <span class="metric-icon metric-icon-amber" aria-hidden="true">#</span>
+                        <div>
+                            <dt>Ranking crediti</dt>
+                            <dd>{{ formatRank(stats?.rank) }}</dd>
+                        </div>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-icon metric-icon-green" aria-hidden="true">C</span>
+                        <div>
+                            <dt>Crediti</dt>
+                            <dd>{{ formatNumber(myData.remaining_budget) }}</dd>
+                        </div>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-icon" aria-hidden="true">A</span>
+                        <div>
+                            <dt>Anni</dt>
+                            <dd>{{ formatNumber(myData.years_budget) }}</dd>
+                        </div>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-icon metric-icon-green" aria-hidden="true">M</span>
+                        <div>
+                            <dt>Monte ingaggi</dt>
+                            <dd>{{ formatNumber(stats?.monteIngaggi) }}<span v-if="stats?.monteIngaggi != null" class="ml-1 text-xs">cr</span></dd>
+                        </div>
+                    </div>
+                </dl>
 
-                <!-- CASO A: L'UTENTE HA UNA LEGA -->
-                <div v-if="myData" class="space-y-8">
-                    
-                    <!-- 2. BANNER PATRIMONIO -->
-                    <div class="bg-white p-8 shadow-xl rounded-[2.5rem] border-l-[16px] border-indigo-600">
-                        <div class="flex flex-col lg:flex-row justify-between items-center gap-8">
-                            <div class="flex-1 text-center lg:text-left">
-                                <h3 class="text-4xl font-black uppercase text-gray-900 tracking-tight mb-2">{{ myData.team_name }}</h3>
-                                <p class="text-gray-400 font-bold text-sm uppercase italic">Lega: {{ leagues[0]?.name }}</p>
-                                
-                                <div class="mt-4 flex flex-wrap items-center gap-2">
-    <span class="px-3 py-1 bg-green-50 text-green-700 text-[10px] font-black uppercase rounded-full border border-green-200">
-        Lega Attiva
-    </span>
-    <span class="px-3 py-1 bg-amber-50 text-amber-700 text-[10px] font-black uppercase rounded-full border border-amber-200 font-mono">
-        Codice Invito: {{ currentLeague?.invite_code }}
-    </span>
-
-    <!-- ALLARME SCADENZE CLICCABILE -->
-    <Link :href="route('rosa.index')" 
-          v-if="(stats?.expiringContracts || 0) > 0"
-          class="inline-flex items-center gap-1.5 px-3 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-black uppercase rounded-full border border-rose-200 transition shadow-sm hover:scale-105 cursor-pointer"
-          title="Clicca per aprire la gestione contratti della tua rosa">
-        <span class="animate-pulse">⏳</span>
-        <span>{{ stats.expiringContracts }} {{ stats.expiringContracts === 1 ? 'contratto in scadenza' : 'contratti in scadenza' }} a fine stagione</span>
-        <span class="text-rose-400 font-mono text-xs">→</span>
-    </Link>
-    <span v-else class="inline-flex items-center gap-1 px-3 py-1 bg-slate-50 text-slate-500 text-[10px] font-black uppercase rounded-full border border-slate-200">
-        🛡️ Tutti i contratti blindati
-    </span>
-</div>
-<div class="flex items-center gap-4">
-    <!-- BOX MONTE INGAGGI -->
-    <div class="bg-gray-50 border border-gray-100 rounded-2xl p-4 text-center min-w-[110px]">
-        <span class="block text-[10px] font-black uppercase text-gray-400 tracking-wider">Monte Ingaggi</span>
-        <span class="text-3xl font-black font-mono text-blue-600">{{ stats?.monteIngaggi || 0 }}</span>
-    </div>
-
-    <!-- BOX CREDITI -->
-    <div class="bg-gray-50 border border-gray-100 rounded-2xl p-4 text-center min-w-[110px]">
-        <span class="block text-[10px] font-black uppercase text-gray-400 tracking-wider">Crediti</span>
-        <span class="text-3xl font-black font-mono text-gray-800">{{ myData.remaining_budget }}</span>
-    </div>
-
-    <!-- BOX ANNI -->
-    <div class="bg-blue-600 text-white rounded-2xl p-4 text-center min-w-[110px] shadow-md">
-        <span class="block text-[10px] font-black uppercase text-blue-200 tracking-wider">Anni</span>
-        <span class="text-3xl font-black font-mono">{{ myData.years_budget }}</span>
-    </div>
-</div>
-
-                    <!-- 3. GRIGLIA A DUE COLONNE -->
-                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-                        
-                        <!-- COLONNA SINISTRA (Grande) -->
-                        <div class="lg:col-span-2 space-y-6">
-                            
-                            <!-- PRIMA RIGA: VALORE E PROBABILITÀ -->
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <div class="bg-indigo-950 p-8 rounded-[2rem] shadow-xl border-b-8 border-indigo-800 text-center relative overflow-hidden">
-                                    <h4 class="text-[10px] font-black text-indigo-300 uppercase tracking-widest mb-2">Valore Societario</h4>
-                                    <p class="text-5xl font-black text-white font-mono italic">
-                                        {{ formatEuro(stats?.valore_societario) }}
-                                    </p>
-                                    <p class="text-[9px] text-indigo-400 mt-2 uppercase font-bold tracking-tighter">Stima prezzo di vendita</p>
-                                </div>
-
-                                <div class="bg-white p-8 rounded-[2rem] shadow-lg border border-gray-100 flex flex-col justify-center text-center">
-                                    <h4 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Probabilità Titolo</h4>
-                                    <p class="text-5xl font-black text-gray-900">{{ stats?.probabilita_vittoria }}%</p>
-                                    <div class="w-24 h-1.5 bg-gray-100 rounded-full mx-auto mt-3 overflow-hidden">
-                                        <div class="bg-green-500 h-full transition-all duration-1000" :style="{ width: stats?.probabilita_vittoria + '%' }"></div>
-                                    </div>
-                                </div>
+                <div class="dashboard-content" :class="{ 'dashboard-content-single': !classifica?.length }">
+                    <section class="overview" aria-labelledby="summary-title">
+                        <h2 id="summary-title" class="section-title">Riepilogo squadra</h2>
+                        <article class="card">
+                            <div class="flex items-center justify-between gap-3">
+                                <h3>Probabilità titolo</h3>
+                                <p class="text-3xl font-extrabold tracking-tight tabular-nums">
+                                    {{ stats?.probabilita_vittoria == null ? '—' : formatNumber(stats.probabilita_vittoria) + '%' }}
+                                </p>
                             </div>
-
-                            <!-- SECONDA RIGA: TOP PLAYER & TOP GIOVANE -->
-<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-<!-- 1. TOP PLAYER -->
-<div class="bg-white p-8 rounded-[2rem] shadow-lg border border-gray-100 text-center">
-<h4 class="text-[10px] font-black uppercase text-blue-500 mb-2 tracking-widest">💎 Top Player in Rosa</h4>
-<p class="text-2xl font-black text-gray-900 uppercase tracking-tighter truncate">{{ stats?.topPlayer || 'Nessuno' }}</p>
-<div class="mt-2 flex items-center justify-center gap-3">
-<span class="text-3xl font-mono font-black text-green-500">
-{{ stats?.topPrice || 0 }} <span class="text-xs uppercase">cr</span>
-</span>
-<span class="text-gray-300 font-bold">|</span>
-<span class="text-xl font-mono font-black text-emerald-600 bg-emerald-50 px-3 py-1 rounded-xl border border-emerald-200">
-{{ stats?.topEuro || '0,00 €' }}
-</span>
-</div>
-</div>
-
-<!-- 2. TOP GIOVANE / PRIMAVERA -->
-<div class="bg-white p-8 rounded-[2rem] shadow-lg border border-gray-100 text-center relative overflow-hidden">
-<div class="absolute top-0 right-0 bg-emerald-500 text-white text-[8px] font-black uppercase px-3 py-1 rounded-bl-xl tracking-widest">
-Under-21
-</div>
-<h4 class="text-[10px] font-black uppercase text-emerald-500 mb-2 tracking-widest">🌱 Miglior Talento</h4>
-<p class="text-2xl font-black text-gray-900 uppercase tracking-tighter truncate">{{ stats?.topYoung || 'Nessun U21' }}</p>
-<div class="mt-2 flex items-center justify-center gap-3">
-<span class="text-3xl font-mono font-black text-emerald-500">
-{{ stats?.topYoungPrice || 0 }} <span class="text-xs uppercase">cr</span>
-</span>
-<span class="text-gray-300 font-bold">|</span>
-<span class="text-xl font-mono font-black text-emerald-600 bg-emerald-50 px-3 py-1 rounded-xl border border-emerald-200">
-{{ stats?.topYoungEuro || '0,00 €' }}
-</span>
-</div>
-</div>
-</div>
-                        </div>
-
-                        <!-- COLONNA DESTRA (CLASSIFICA) -->
-                        <div class="lg:col-span-1">
-                            <div v-if="classifica && classifica.length > 0" class="bg-white rounded-[2rem] shadow-xl border border-gray-100 overflow-hidden sticky top-24">
-                                <div class="bg-blue-600 px-5 py-4 text-center">
-                                    <h3 class="font-black text-white uppercase italic text-xs tracking-widest">Classifica Campionato</h3>
-                                </div>
-                                <table class="w-full text-left">
-                                    <thead>
-                                        <tr class="bg-gray-50 text-[9px] uppercase font-black text-gray-400 border-b">
-                                            <th class="pl-4 py-3">#</th>
-                                            <th class="py-3">Squadra</th>
-                                            <th class="py-3 text-center">PT</th>
-                                            <th class="pr-4 py-3 text-center">TOT</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="divide-y divide-gray-100">
-                                        <tr v-for="(squadra, index) in classifica" :key="squadra.id" 
-                                            :class="{'bg-blue-50': squadra.user_id === myData?.user_id}"
-                                            class="hover:bg-gray-50 transition">
-                                            <td class="pl-4 py-3 text-[10px] font-black text-gray-300 italic">#{{ index + 1 }}</td>
-                                            <td class="py-3">
-                                                <div class="font-bold text-gray-700 text-[11px] truncate max-w-[110px] uppercase tracking-tighter">{{ squadra.team_name }}</div>
-                                            </td>
-                                            <td class="py-3 text-center font-black text-gray-900 text-sm">{{ squadra.league_points }}</td>
-                                            <td class="pr-4 py-3 text-center font-black text-blue-600 text-[11px]">{{ squadra.total_points }}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                            <div v-if="stats?.probabilita_vittoria != null" class="probability-bar" aria-hidden="true">
+                                <span :style="{ width: Math.min(100, Math.max(0, stats.probabilita_vittoria)) + '%' }"></span>
                             </div>
+                        </article>
+
+                        <div class="players">
+                            <article class="card">
+                                <h3>Top player in rosa</h3>
+                                <p class="player-name">{{ stats?.topPlayer || 'Nessuno' }}</p>
+                                <p class="player-values">
+                                    <strong>{{ formatNumber(stats?.topPrice ?? 0) }} cr</strong>
+                                    <span>{{ stats?.topEuro || '0,00 €' }}</span>
+                                </p>
+                            </article>
+                            <article class="card">
+                                <h3>Miglior talento <span class="age-label">Under-21</span></h3>
+                                <p class="player-name">{{ stats?.topYoung || 'Nessun U21' }}</p>
+                                <p class="player-values">
+                                    <strong>{{ formatNumber(stats?.topYoungPrice ?? 0) }} cr</strong>
+                                    <span>{{ stats?.topYoungEuro || '0,00 €' }}</span>
+                                </p>
+                            </article>
                         </div>
-                    </div>
-                </div>
+                    </section>
 
-                <!-- CASO B: UTENTE SENZA LEGA (Tasti ripristinati) -->
-                <div v-else class="bg-white p-20 text-center shadow-2xl rounded-[3rem] border-2 border-dashed border-indigo-200">
-                    <span class="text-8xl mb-8 block">🏟️</span>
-                    <h3 class="text-4xl font-black text-gray-900 uppercase tracking-tighter mb-4">Benvenuto Pres!</h3>
-                    <p class="text-gray-500 mb-12 text-xl max-w-lg mx-auto">Non sei ancora iscritto a nessuna lega. Entra nel vivo del calcio che conta.</p>
-                    <div class="flex flex-col md:flex-row gap-6 justify-center">
-                        <Link :href="route('leagues.create')" class="bg-green-600 text-white px-10 py-5 rounded-[1.5rem] font-black uppercase tracking-widest hover:bg-green-700 shadow-xl transition active:scale-95">➕ Crea Lega</Link>
-                        <Link :href="route('leagues.join')" class="bg-orange-500 text-white px-10 py-5 rounded-[1.5rem] font-black uppercase tracking-widest hover:bg-orange-600 shadow-xl transition active:scale-95">🤝 Unisciti</Link>
-                    </div>
+                    <section v-if="classifica?.length" class="standings" aria-labelledby="standings-title">
+                        <div class="standings-heading">
+                            <h2 id="standings-title" class="section-title">Classifica campionato</h2>
+                            <p v-if="leagues[0]?.name">{{ leagues[0].name }}</p>
+                        </div>
+                        <table class="standings-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">#</th>
+                                    <th scope="col">Squadra</th>
+                                    <th scope="col">Pt</th>
+                                    <th scope="col">Totale</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    v-for="(squadra, index) in classifica"
+                                    :key="squadra.id"
+                                    :class="{ 'current-team': squadra.user_id === myData.user_id }"
+                                >
+                                    <td>{{ index + 1 }}</td>
+                                    <th scope="row">
+                                        {{ squadra.team_name }}
+                                        <span v-if="squadra.user_id === myData.user_id" class="sr-only">(la tua squadra)</span>
+                                    </th>
+                                    <td class="font-bold">{{ formatNumber(squadra.league_points) }}</td>
+                                    <td>{{ formatNumber(squadra.total_points) }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </section>
                 </div>
+            </template>
 
-                <div class="text-[10px] text-gray-400 p-4">
-                 DEBUG ORARIO: {{ new Date().toLocaleString() }}
+            <section v-else class="card empty-state" aria-labelledby="empty-title">
+                <h1 id="empty-title" class="section-title">Benvenuto su Fantagest</h1>
+                <p class="mt-3 text-slate-600">Crea una lega o unisciti a una lega esistente con un codice invito.</p>
+                <div class="mt-6 flex flex-wrap justify-center gap-3">
+                    <Link :href="route('leagues.create')" class="empty-link empty-link-primary">Crea lega</Link>
+                    <Link :href="route('leagues.join')" class="empty-link">Unisciti</Link>
                 </div>
-
-            </div>
-        </div>
+            </section>
+        </main>
     </AuthenticatedLayout>
 </template>
+
+<style scoped>
+.dashboard {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 30px 32px 48px;
+    color: #15233a;
+}
+.hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .8fr);
+    align-items: center;
+    gap: 20px;
+    min-height: 222px;
+    padding: 32px 36px;
+    border-radius: 20px;
+    background: linear-gradient(112deg, #101730, #202e65);
+    color: #fff;
+}
+.pitch {
+    position: absolute;
+    z-index: -1;
+    top: -85px;
+    right: 26%;
+    width: 365px;
+    height: 393px;
+    transform: rotate(-25deg);
+    border: 1px solid #94a5fe22;
+    border-radius: 7px;
+    pointer-events: none;
+}
+.pitch::before, .pitch::after { position: absolute; content: ''; }
+.pitch::before { left: 50%; width: 1px; height: 100%; background: #94a5fe27; }
+.pitch::after {
+    top: 50%;
+    left: 50%;
+    width: 128px;
+    height: 128px;
+    transform: translate(-50%, -50%);
+    border: 1px solid #94a5fe31;
+    border-radius: 50%;
+}
+.hero-label {
+    color: #aab8f0;
+    font-size: .75rem;
+    font-weight: 750;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+.team-name {
+    margin-top: 6px;
+    font-size: clamp(2.6rem, 5.6vw, 5rem);
+    font-weight: 850;
+    line-height: 1.04;
+    letter-spacing: -.065em;
+    overflow-wrap: anywhere;
+}
+.league-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 10px;
+    border: 1px solid #64d5a35c;
+    border-radius: 999px;
+    background: #48ac8130;
+    color: #c5f6de;
+    font-size: .75rem;
+}
+.league-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #77e9aa; }
+.invite-code { color: #e0e7ff; font-size: .75rem; }
+.invite-code strong { margin-left: .3rem; font-variant-numeric: tabular-nums; }
+.contracts-link { display: inline-block; margin-top: 12px; color: #fecdd3; font-size: .8rem; font-weight: 700; }
+.contracts-link:hover { text-decoration: underline; }
+.contracts-link:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.valuation { padding-left: 28px; border-left: 1px solid #9faeff60; }
+.money {
+    margin: 7px 0 10px;
+    font-size: clamp(2rem, 4.5vw, 3.9rem);
+    font-weight: 820;
+    line-height: 1.06;
+    letter-spacing: -.045em;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+.metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin: 17px 0 24px; }
+.metric, .card, .standings { border: 1px solid #dfe6ef; border-radius: 15px; background: #fff; }
+.metric { display: flex; align-items: center; gap: 12px; padding: 15px 19px; }
+.metric dt, .card h3 { color: #475b78; font-size: .875rem; font-weight: 700; }
+.metric dd { font-size: 1.55rem; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.metric-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 33px;
+    height: 33px;
+    border-radius: 9px;
+    background: #edf0ff;
+    color: #354fc1;
+    font-weight: 800;
+}
+.metric-icon-green { background: #e4f6ed; color: #12654f; }
+.metric-icon-amber { background: #fff2db; color: #84571c; }
+.dashboard-content { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 18px; align-items: start; }
+.dashboard-content-single { grid-template-columns: minmax(0, 1fr); }
+.overview { display: grid; gap: 14px; }
+.section-title { font-size: 1.15rem; font-weight: 800; letter-spacing: -.02em; }
+.card { padding: 17px 19px; }
+.probability-bar { margin-top: 11px; height: 7px; overflow: hidden; border-radius: 999px; background: #ebeff5; }
+.probability-bar span { display: block; height: 100%; border-radius: inherit; background: #5768e5; }
+.players { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.age-label { margin-left: 4px; color: #12654f; font-size: .7rem; white-space: nowrap; }
+.player-name { margin: 8px 0 5px; font-size: 1.35rem; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.player-values { display: flex; flex-wrap: wrap; gap: 7px; color: #4f607a; font-size: .875rem; }
+.player-values strong { color: #0d6652; }
+.standings { overflow: hidden; }
+.standings-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 15px 18px; }
+.standings-heading p { color: #4f607b; font-size: .75rem; font-weight: 700; }
+.standings-table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
+.standings-table :is(th, td) { padding: 9px 14px; border-bottom: 1px solid #e8edf5; text-align: left; }
+.standings-table thead { background: #f4f6fa; color: #53627e; }
+.standings-table tbody th { font-weight: inherit; overflow-wrap: anywhere; }
+.standings-table :is(th, td):nth-child(n+3) { text-align: right; white-space: nowrap; }
+.standings-table tbody tr:last-child > * { border-bottom: 0; }
+.current-team { background: #e8edff; color: #203a9d; font-weight: 800; }
+.current-team td:first-child { box-shadow: inset 3px 0 #5369ea; }
+.empty-state { padding: 48px 20px; text-align: center; }
+.empty-link { padding: 9px 16px; border: 1px solid #c5cfee; border-radius: 10px; color: #253fb5; font-weight: 700; }
+.empty-link:hover { background: #edf0ff; }
+.empty-link-primary { background: #354fc1; color: #fff; }
+.empty-link-primary:hover { background: #253fb5; }
+.empty-link:focus-visible { outline: 2px solid #354fc1; outline-offset: 3px; }
+
+@media (max-width: 900px) {
+    .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .metric:last-child { grid-column: 1 / -1; }
+    .dashboard-content { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+    .dashboard { padding: 16px 14px 30px; }
+    .hero { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 22px; }
+    .valuation { padding: 15px 0 0; border-top: 1px solid #9faeff60; border-left: 0; }
+    .metrics, .players { gap: 9px; }
+    .metric { gap: 8px; padding: 12px; }
+    .metric dt { font-size: .75rem; }
+    .card { padding: 13px; }
+    .standings-heading { flex-wrap: wrap; padding: 13px; }
+    .standings-table { font-size: .8rem; }
+    .standings-table :is(th, td) { padding: 8px; }
+}
+</style>
