@@ -47,6 +47,13 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
+        $createLeaguePath = route('leagues.create', absolute: false);
+        if (parse_url((string) $request->session()->get('url.intended'), PHP_URL_PATH) === $createLeaguePath) {
+            $request->session()->forget('url.intended');
+
+            return redirect($createLeaguePath);
+        }
+
         return redirect(route('dashboard', absolute: false));
     }
 }

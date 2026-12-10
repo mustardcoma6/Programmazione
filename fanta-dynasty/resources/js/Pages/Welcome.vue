@@ -25,12 +25,20 @@ import { Head, Link } from '@inertiajs/vue3';
             <p class="mt-3 max-w-lg text-base leading-relaxed text-indigo-200">
                 Gestisci rosa e formazione, segui il calciomercato e consulta classifica e finanze della tua società.
             </p>
-            <Link
-                :href="$page.props.auth?.user ? route('dashboard', undefined, false) : route('login', undefined, false)"
-                class="mt-8 inline-flex rounded-xl bg-indigo-100 px-6 py-3 font-bold text-indigo-950 transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-            >
-                {{ $page.props.auth?.user ? 'Vai alla dashboard' : 'Accedi' }}
-            </Link>
+            <div class="mt-8 flex flex-wrap gap-3">
+                <Link
+                    :href="$page.props.auth?.user ? route('dashboard', undefined, false) : route('login', undefined, false)"
+                    class="inline-flex rounded-xl bg-indigo-100 px-6 py-3 font-bold text-indigo-950 transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                >
+                    {{ $page.props.auth?.user ? 'Vai alla dashboard' : 'Accedi' }}
+                </Link>
+                <a
+                    :href="route('leagues.create', undefined, false)"
+                    class="inline-flex rounded-xl border border-indigo-300 px-6 py-3 font-bold text-white transition hover:bg-indigo-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                >
+                    Crea lega
+                </a>
+            </div>
         </section>
     </main>
 </template>
