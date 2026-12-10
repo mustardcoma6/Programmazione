@@ -37,7 +37,7 @@ const formatNumber = (value) => value == null ? '—' : number.format(value);
                                 Codice invito <strong>{{ leagues[0].invite_code }}</strong>
                             </span>
                         </div>
-                        <Link v-if="stats?.expiringContracts > 0" :href="route('rosa.index')" class="contracts-link">
+                        <Link v-if="stats?.expiringContracts > 0" :href="route('roster.index')" class="contracts-link">
                             {{ stats.expiringContracts }} {{ stats.expiringContracts === 1 ? 'contratto in scadenza' : 'contratti in scadenza' }} a fine stagione →
                         </Link>
                         <p v-else-if="stats?.expiringContracts === 0" class="mt-3 text-xs text-indigo-200">
