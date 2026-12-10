@@ -42,6 +42,8 @@ const isAdmin = computed(() => hasLeague.value && leagues.value[0]?.admin_id ===
                                         <DropdownLink :href="route('societa.index')">Anagrafe</DropdownLink>
                                         <DropdownLink :href="route('teams.index')">Rose Avversarie</DropdownLink>
                                         <DropdownLink :href="route('league.ranking')">Ranking</DropdownLink>
+                                        <DropdownLink :href="route('league.calendar')">Calendario</DropdownLink>
+                                        <DropdownLink :href="route('league.standings')">Classifica</DropdownLink>
                                         <DropdownLink :href="route('players.index')">Svincolati</DropdownLink>
                                         <DropdownLink :href="route('league.trophies')">Sala Trofei</DropdownLink>
                                     </template>
@@ -104,6 +106,8 @@ const isAdmin = computed(() => hasLeague.value && leagues.value[0]?.admin_id ===
                             <ResponsiveNavLink :href="route('societa.index')">Anagrafe</ResponsiveNavLink>
                             <ResponsiveNavLink :href="route('teams.index')">Rose Avversarie</ResponsiveNavLink>
                             <ResponsiveNavLink :href="route('league.ranking')">Ranking</ResponsiveNavLink>
+                            <ResponsiveNavLink :href="route('league.calendar')">Calendario</ResponsiveNavLink>
+                            <ResponsiveNavLink :href="route('league.standings')">Classifica</ResponsiveNavLink>
                             <ResponsiveNavLink :href="route('players.index')">Svincolati</ResponsiveNavLink>
                             <ResponsiveNavLink :href="route('league.trophies')">Sala Trofei</ResponsiveNavLink>
                         </div>

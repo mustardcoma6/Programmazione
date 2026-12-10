@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\{League, LeagueParticipant, Roster, PrimaveraRoster, RealPlayer, User, MarketSession, MarketValueHistory, Lineup, LineupDetail};
+use App\Services\LeagueCalendar;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -10,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 
 class LeagueController extends Controller
 {
-    public function dashboard()
+    public function dashboard(LeagueCalendar $calendar)
     {
         $user = auth()->user();
         $leagues = $user->leagues()->get(); 
@@ -29,6 +30,7 @@ class LeagueController extends Controller
                 ->with('user')
                 ->orderBy('league_points', 'desc')
                 ->orderBy('total_points', 'desc')
+                ->orderBy('id')
                 ->get();
 
             // 2. PARAMETRI PER CALCOLO FINANZIARIO (Top 25 per Ruolo)
@@ -145,11 +147,14 @@ $topYoungEuro = number_format(0.26 * (float)$topYoungQuotation, 2, ',', '.') . '
             ];
         }
 
+        $position = $myData ? $classifica->search(fn ($team) => $team->id === $myData->id) : false;
+
         return Inertia::render('Dashboard', [
             'leagues' => $leagues, 
             'myData' => $myData, 
             'stats' => $stats, 
-            'classifica' => $classifica,
+            'fixtureBanner' => $myData ? $calendar->upcoming($firstLeague, $myData->id) : null,
+            'leaguePosition' => $position === false ? null : $position + 1,
             'allTeams' => $allTeamsValues
         ]);
     }
@@ -253,9 +258,10 @@ $topYoungEuro = number_format(0.26 * (float)$topYoungQuotation, 2, ',', '.') . '
     }
 
     public function editCampionato() { 
-        $l = auth()->user()->leagues()->first(); 
-        $p = LeagueParticipant::where('league_id', $l->id)->with('user')->get(); 
-        return Inertia::render('Admin/CampionatoEdit', ['participants' => $p]); 
+        $l = auth()->user()->leagues()->firstOrFail();
+        abort_unless((int) $l->admin_id === (int) auth()->id(), 403);
+        $p = LeagueParticipant::where('league_id', $l->id)->with('user')->get();
+        return Inertia::render('Admin/CampionatoEdit', ['participants' => $p, 'leagues' => [$l]]);
     }
 
     public function manageFinances() { $l = auth()->user()->leagues()->first(); $p = LeagueParticipant::where('league_id', $l->id)->with('user')->get(); return Inertia::render('Admin/Finances', ['league' => $l, 'participants' => $p, 'stats' => ['totalCredits' => $p->sum('remaining_budget'), 'totalYears' => $p->sum('years_budget'), 'avgCredits' => round($p->avg('remaining_budget'))]]); }

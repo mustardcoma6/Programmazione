@@ -1,12 +1,14 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link } from '@inertiajs/vue3';
+import { competitions, dateLabel, matchLabel } from '@/League/fixtures';
 
 defineProps({
     leagues: { type: Array, default: () => [] },
     myData: Object,
     stats: Object,
-    classifica: { type: Array, default: () => [] },
+    fixtureBanner: Object,
+    leaguePosition: Number,
 });
 
 const currency = new Intl.NumberFormat('it-IT', {
@@ -26,8 +28,11 @@ const formatNumber = (value) => value == null ? '—' : number.format(value);
     <AuthenticatedLayout>
         <main class="dashboard">
             <template v-if="myData">
-                <section class="hero" aria-labelledby="team-name">
-                    <div class="pitch" aria-hidden="true"></div>
+                <section class="hero" :class="{ 'hero-fixture': fixtureBanner?.main }" aria-labelledby="team-name">
+                    <div v-if="fixtureBanner?.main" class="hero-image" aria-hidden="true">
+                        <img :src="`/images/competitions/${fixtureBanner.main.competition}.webp`" alt="">
+                    </div>
+                    <div v-else class="pitch" aria-hidden="true"></div>
                     <div class="min-w-0">
                         <p v-if="leagues[0]?.name" class="hero-label">{{ leagues[0].name }}</p>
                         <h1 id="team-name" class="team-name">{{ myData.team_name }}</h1>
@@ -44,7 +49,19 @@ const formatNumber = (value) => value == null ? '—' : number.format(value);
                             Nessun contratto in scadenza
                         </p>
                     </div>
-                    <div class="valuation">
+                    <div v-if="fixtureBanner?.main" class="fixture-details">
+                        <p class="hero-label">Prossima partita</p>
+                        <span class="competition-label">{{ competitions[fixtureBanner.main.competition].name }}</span>
+                        <h2 class="fixture-teams">{{ matchLabel(fixtureBanner.main) }}</h2>
+                        <p class="mt-2 text-sm text-indigo-100">
+                            {{ fixtureBanner.main.phase }} · {{ fixtureBanner.main.home_id === myData.id ? 'In casa' : 'In trasferta' }}
+                            <template v-if="fixtureBanner.main.match_date"> · {{ dateLabel(fixtureBanner.main.match_date) }}</template>
+                        </p>
+                        <Link v-if="fixtureBanner.main.competition === 'campionato' && leaguePosition" :href="route('league.standings')" class="mt-3 inline-flex gap-2 text-sm font-bold text-lime-200 underline underline-offset-4">
+                            {{ formatRank(leaguePosition) }} in classifica
+                        </Link>
+                    </div>
+                    <div :class="fixtureBanner?.main ? 'hero-value' : 'valuation'">
                         <h2 class="hero-label">Valore societario</h2>
                         <p class="money">
                             {{ stats?.valore_societario == null ? '—' : currency.format(stats.valore_societario) }}
@@ -91,10 +108,10 @@ const formatNumber = (value) => value == null ? '—' : number.format(value);
                     </div>
                 </dl>
 
-                <div class="dashboard-content" :class="{ 'dashboard-content-single': !classifica?.length }">
+                <div class="dashboard-content" :class="{ 'dashboard-content-single': !fixtureBanner?.league }">
                     <section class="overview" aria-labelledby="summary-title">
-                        <h2 id="summary-title" class="section-title">Riepilogo squadra</h2>
-                        <article class="card">
+                        <h2 id="summary-title" class="section-title">Indicatori squadra</h2>
+                        <article class="card title-card">
                             <div class="flex items-center justify-between gap-3">
                                 <h3>Probabilità titolo</h3>
                                 <p class="text-3xl font-extrabold tracking-tight tabular-nums">
@@ -107,7 +124,7 @@ const formatNumber = (value) => value == null ? '—' : number.format(value);
                         </article>
 
                         <div class="players">
-                            <article class="card">
+                            <article class="card player-card">
                                 <h3>Top player in rosa</h3>
                                 <p class="player-name">{{ stats?.topPlayer || 'Nessuno' }}</p>
                                 <p class="player-values">
@@ -115,7 +132,7 @@ const formatNumber = (value) => value == null ? '—' : number.format(value);
                                     <span>{{ stats?.topEuro || '0,00 €' }}</span>
                                 </p>
                             </article>
-                            <article class="card">
+                            <article class="card talent-card">
                                 <h3>Miglior talento <span class="age-label">Under-21</span></h3>
                                 <p class="player-name">{{ stats?.topYoung || 'Nessun U21' }}</p>
                                 <p class="player-values">
@@ -126,37 +143,21 @@ const formatNumber = (value) => value == null ? '—' : number.format(value);
                         </div>
                     </section>
 
-                    <section v-if="classifica?.length" class="standings" aria-labelledby="standings-title">
-                        <div class="standings-heading">
-                            <h2 id="standings-title" class="section-title">Classifica campionato</h2>
-                            <p v-if="leagues[0]?.name">{{ leagues[0].name }}</p>
+                    <aside v-if="fixtureBanner?.league" class="league-banner" aria-labelledby="league-match-title">
+                        <img src="/images/competitions/campionato.webp" alt="">
+                        <div>
+                            <p class="text-xs font-bold text-lime-200">Nello stesso giorno</p>
+                            <h2 id="league-match-title" class="mt-1 text-sm font-bold text-indigo-100">Campionato · {{ leagues[0]?.name }}</h2>
+                            <p class="mt-1 text-xl font-extrabold tracking-tight">{{ matchLabel(fixtureBanner.league) }}</p>
+                            <p class="mt-1 text-sm text-indigo-100">
+                                {{ fixtureBanner.league.phase }} · {{ fixtureBanner.league.home_id === myData.id ? 'In casa' : 'In trasferta' }}
+                            </p>
                         </div>
-                        <table class="standings-table">
-                            <thead>
-                                <tr>
-                                    <th scope="col">#</th>
-                                    <th scope="col">Squadra</th>
-                                    <th scope="col">Pt</th>
-                                    <th scope="col">Totale</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr
-                                    v-for="(squadra, index) in classifica"
-                                    :key="squadra.id"
-                                    :class="{ 'current-team': squadra.user_id === myData.user_id }"
-                                >
-                                    <td>{{ index + 1 }}</td>
-                                    <th scope="row">
-                                        {{ squadra.team_name }}
-                                        <span v-if="squadra.user_id === myData.user_id" class="sr-only">(la tua squadra)</span>
-                                    </th>
-                                    <td class="font-bold">{{ formatNumber(squadra.league_points) }}</td>
-                                    <td>{{ formatNumber(squadra.total_points) }}</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </section>
+                        <Link v-if="leaguePosition" :href="route('league.standings')" class="league-rank">
+                            <strong>{{ formatRank(leaguePosition) }}</strong>
+                            <span>in classifica</span>
+                        </Link>
+                    </aside>
                 </div>
             </template>
 
@@ -259,7 +260,7 @@ const formatNumber = (value) => value == null ? '—' : number.format(value);
     overflow-wrap: anywhere;
 }
 .metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin: 17px 0 24px; }
-.metric, .card, .standings { border: 1px solid #dfe6ef; border-radius: 15px; background: #fff; }
+.metric, .card { border: 1px solid #dfe6ef; border-radius: 15px; background: #fff; }
 .metric { display: flex; align-items: center; gap: 12px; padding: 15px 19px; }
 .metric dt, .card h3 { color: #475b78; font-size: .875rem; font-weight: 700; }
 .metric dd { font-size: 1.55rem; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
@@ -288,17 +289,6 @@ const formatNumber = (value) => value == null ? '—' : number.format(value);
 .player-name { margin: 8px 0 5px; font-size: 1.35rem; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
 .player-values { display: flex; flex-wrap: wrap; gap: 7px; color: #4f607a; font-size: .875rem; }
 .player-values strong { color: #0d6652; }
-.standings { overflow: hidden; }
-.standings-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 15px 18px; }
-.standings-heading p { color: #4f607b; font-size: .75rem; font-weight: 700; }
-.standings-table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
-.standings-table :is(th, td) { padding: 9px 14px; border-bottom: 1px solid #e8edf5; text-align: left; }
-.standings-table thead { background: #f4f6fa; color: #53627e; }
-.standings-table tbody th { font-weight: inherit; overflow-wrap: anywhere; }
-.standings-table :is(th, td):nth-child(n+3) { text-align: right; white-space: nowrap; }
-.standings-table tbody tr:last-child > * { border-bottom: 0; }
-.current-team { background: #e8edff; color: #203a9d; font-weight: 800; }
-.current-team td:first-child { box-shadow: inset 3px 0 #5369ea; }
 .empty-state { padding: 48px 20px; text-align: center; }
 .empty-link { padding: 9px 16px; border: 1px solid #c5cfee; border-radius: 10px; color: #253fb5; font-weight: 700; }
 .empty-link:hover { background: #edf0ff; }
@@ -319,8 +309,43 @@ const formatNumber = (value) => value == null ? '—' : number.format(value);
     .metric { gap: 8px; padding: 12px; }
     .metric dt { font-size: .75rem; }
     .card { padding: 13px; }
-    .standings-heading { flex-wrap: wrap; padding: 13px; }
-    .standings-table { font-size: .8rem; }
-    .standings-table :is(th, td) { padding: 8px; }
+}
+
+.hero-fixture { min-height:310px; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); align-content:center; }
+.hero-image,.hero-image img { position:absolute; inset:0; width:100%; height:100%; }
+.hero-image { z-index:-1; }
+.hero-image img { object-fit:cover; object-position:center 55%; }
+.hero-image::after { content:'';position:absolute;inset:0;background:linear-gradient(90deg,#090f23ec 0%,#09142965 43%,#0811289c 65%,#070d20ed 100%); }
+.hero-fixture .fixture-details { grid-column:2;grid-row:1 / span 2;padding-left:28px; }
+.hero-value { grid-column:1; }
+.hero-value .money { font-size:clamp(1.45rem,2.4vw,2.1rem);margin:3px 0; }
+.hero-value > p:last-child { display:none; }
+.competition-label { display:inline-block;margin:7px 0 9px;padding:4px 9px;border-radius:20px;border:1px solid #ffffff60;background:#ffffff25;font-size:.73rem;font-weight:700; }
+.fixture-teams { font-size:clamp(1.4rem,3vw,2.4rem);font-weight:820;line-height:1.13; }
+.metric { background:#dce7f3;border-color:#c3d2e6; }
+.metric:nth-child(3),.metric:nth-child(5) {background:#d5e0ef;}
+.title-card {background:#182d53;border-color:#192e54;color:#f4f7ff;}
+.title-card h3 {color:#dbe7fd;}
+.title-card .probability-bar {background:#354d77;}
+.title-card .probability-bar span {background:#9eafff;}
+.player-card {background:#dce2f1;border-color:#c5cfe5;border-left:3px solid #718cc1;}
+.talent-card {background:#d9ebe5;border-color:#bcd8ce;border-left:3px solid #4f9c8a;}
+.league-banner {
+    position:relative;isolation:isolate;overflow:hidden;min-height:180px;
+    display:flex;gap:12px;align-items:end;justify-content:space-between;
+    padding:17px;border-radius:15px;background:#111e48;color:#fff;
+}
+.league-banner img { position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:0 56%;z-index:-2; }
+.league-banner::after { content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#090f2afa,#090f2abf 44%,#090f2a28 75%); }
+.league-rank { display:flex;flex-direction:column;align-items:center;flex-shrink:0;padding:7px 9px;border-radius:10px;border:1px solid #e0f29462;background:#102047e8; }
+.league-rank strong {color:#e5f593;font-size:1.5rem;line-height:1.1;}
+.league-rank span {font-size:.7rem;}
+.league-rank:focus-visible {outline:2px solid #fff;outline-offset:3px;}
+@media (max-width:900px) { .league-banner{grid-row:1;min-height:152px;} }
+@media (max-width:640px) {
+    .hero-fixture{min-height:355px;align-content:space-between;gap:12px;}
+    .hero-fixture .fixture-details{grid-column:1;grid-row:3;padding:10px 0 0;border-top:1px solid #ffffff40;}
+    .hero-value{grid-row:2;}
+    .hero-image::after{background:linear-gradient(180deg,#090f23f0 0%,#09142954 58%,#070d20ec 90%);}
 }
 </style>

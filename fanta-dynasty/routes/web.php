@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\{ProfileController, LeagueController, PlayerController, MarketController, LineupController, TeamController};
+use App\Http\Controllers\LeagueCalendarController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -18,6 +19,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/societa/primavera', [MarketController::class, 'primaveraPage'])->name('roster.primavera');
 
     // LEGA
+    Route::get('/lega/calendario', [LeagueCalendarController::class, 'calendar'])->name('league.calendar');
+    Route::get('/lega/classifica', [LeagueCalendarController::class, 'standings'])->name('league.standings');
     Route::get('/societa-anagrafe', [LeagueController::class, 'societaIndex'])->name('societa.index');
     Route::get('/lega/ranking', [LeagueController::class, 'rankingIndex'])->name('league.ranking');
     Route::get('/lega/sala-trofei', function() { return redirect()->route('societa.index'); })->name('league.trophies');
@@ -37,6 +40,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/admin/gestione-listone', [PlayerController::class, 'adminIndex'])->name('admin.players');
     Route::get('/admin/gestione-finanze', [LeagueController::class, 'manageFinances'])->name('admin.finances');
     Route::get('/admin/gestione-primavera', [LeagueController::class, 'managePrimavera'])->name('admin.primavera');
+    Route::post('/admin/campionato/calendario/anteprima', [LeagueCalendarController::class, 'preview'])->name('admin.calendar.preview');
+    Route::post('/admin/campionato/calendario', [LeagueCalendarController::class, 'publish'])->name('admin.calendar.publish');
     Route::get('/admin/campionato', [LeagueController::class, 'editCampionato'])->name('admin.campionato.edit');
     Route::post('/admin/campionato', [LeagueController::class, 'updateCampionato'])->name('admin.campionato.update');
   
