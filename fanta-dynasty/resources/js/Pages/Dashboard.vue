@@ -16,7 +16,12 @@ const props = defineProps({
 
 // Funzione formattazione Euro
 const formatEuro = (val) => {
-    return new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(val);
+    return new Intl.NumberFormat('it-IT', {
+        style: 'currency',
+        currency: 'EUR',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    }).format(val);
 };
 
 // Calcolo valore Euro Top Player uguale a La Mia Rosa (0.26 x Quotazione)
@@ -65,28 +70,46 @@ const topPlayerEuroValue = computed(() => {
                                 <h3 class="text-4xl font-black uppercase text-gray-900 tracking-tight mb-2">{{ myData.team_name }}</h3>
                                 <p class="text-gray-400 font-bold text-sm uppercase italic">Lega: {{ leagues[0]?.name }}</p>
                                 
-                                <div class="mt-4 flex flex-wrap justify-center lg:justify-start gap-3">
-                                    <div class="px-4 py-1.5 rounded-full text-[10px] font-black uppercase border bg-green-50 text-green-600 border-green-200">
-                                        Lega Attiva
-                                    </div>
-                                    <div class="px-4 py-1.5 bg-yellow-50 border border-yellow-200 rounded-full text-[10px] font-mono font-bold text-yellow-700 uppercase">
-                                        Codice Invito: {{ leagues[0]?.invite_code }}
-                                    </div>
-                                </div>
-                            </div>
+                                <div class="mt-4 flex flex-wrap items-center gap-2">
+    <span class="px-3 py-1 bg-green-50 text-green-700 text-[10px] font-black uppercase rounded-full border border-green-200">
+        Lega Attiva
+    </span>
+    <span class="px-3 py-1 bg-amber-50 text-amber-700 text-[10px] font-black uppercase rounded-full border border-amber-200 font-mono">
+        Codice Invito: {{ currentLeague?.invite_code }}
+    </span>
 
-                            <div class="flex gap-4 font-mono font-black">
-                                <div class="bg-gray-100 p-6 rounded-3xl text-center w-32 border border-gray-200">
-                                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Crediti</p>
-                                    <p class="text-3xl text-gray-900">{{ myData.remaining_budget }}</p>
-                                </div>
-                                <div class="bg-indigo-600 p-6 rounded-3xl text-center w-32 shadow-lg shadow-indigo-200 text-white border-b-4 border-indigo-800">
-                                    <p class="text-[10px] font-black text-indigo-200 uppercase tracking-widest">Anni</p>
-                                    <p class="text-3xl">{{ myData.years_budget }}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+    <!-- ALLARME SCADENZE CLICCABILE -->
+    <Link :href="route('rosa.index')" 
+          v-if="(stats?.expiringContracts || 0) > 0"
+          class="inline-flex items-center gap-1.5 px-3 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-black uppercase rounded-full border border-rose-200 transition shadow-sm hover:scale-105 cursor-pointer"
+          title="Clicca per aprire la gestione contratti della tua rosa">
+        <span class="animate-pulse">⏳</span>
+        <span>{{ stats.expiringContracts }} {{ stats.expiringContracts === 1 ? 'contratto in scadenza' : 'contratti in scadenza' }} a fine stagione</span>
+        <span class="text-rose-400 font-mono text-xs">→</span>
+    </Link>
+    <span v-else class="inline-flex items-center gap-1 px-3 py-1 bg-slate-50 text-slate-500 text-[10px] font-black uppercase rounded-full border border-slate-200">
+        🛡️ Tutti i contratti blindati
+    </span>
+</div>
+<div class="flex items-center gap-4">
+    <!-- BOX MONTE INGAGGI -->
+    <div class="bg-gray-50 border border-gray-100 rounded-2xl p-4 text-center min-w-[110px]">
+        <span class="block text-[10px] font-black uppercase text-gray-400 tracking-wider">Monte Ingaggi</span>
+        <span class="text-3xl font-black font-mono text-blue-600">{{ stats?.monteIngaggi || 0 }}</span>
+    </div>
+
+    <!-- BOX CREDITI -->
+    <div class="bg-gray-50 border border-gray-100 rounded-2xl p-4 text-center min-w-[110px]">
+        <span class="block text-[10px] font-black uppercase text-gray-400 tracking-wider">Crediti</span>
+        <span class="text-3xl font-black font-mono text-gray-800">{{ myData.remaining_budget }}</span>
+    </div>
+
+    <!-- BOX ANNI -->
+    <div class="bg-blue-600 text-white rounded-2xl p-4 text-center min-w-[110px] shadow-md">
+        <span class="block text-[10px] font-black uppercase text-blue-200 tracking-wider">Anni</span>
+        <span class="text-3xl font-black font-mono">{{ myData.years_budget }}</span>
+    </div>
+</div>
 
                     <!-- 3. GRIGLIA A DUE COLONNE -->
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
@@ -99,7 +122,7 @@ const topPlayerEuroValue = computed(() => {
                                 <div class="bg-indigo-950 p-8 rounded-[2rem] shadow-xl border-b-8 border-indigo-800 text-center relative overflow-hidden">
                                     <h4 class="text-[10px] font-black text-indigo-300 uppercase tracking-widest mb-2">Valore Societario</h4>
                                     <p class="text-5xl font-black text-white font-mono italic">
-                                        {{ formatEuro(stats?.valore_societario) }}<span class="text-xl ml-1 text-indigo-400">€</span>
+                                        {{ formatEuro(stats?.valore_societario) }}
                                     </p>
                                     <p class="text-[9px] text-indigo-400 mt-2 uppercase font-bold tracking-tighter">Stima prezzo di vendita</p>
                                 </div>
