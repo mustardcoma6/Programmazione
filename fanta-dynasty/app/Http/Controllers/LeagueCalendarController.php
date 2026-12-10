@@ -48,6 +48,13 @@ class LeagueCalendarController extends Controller
         ]);
     }
 
+    public function edit(Request $request): Response
+    {
+        $league = $this->adminLeague($request);
+
+        return Inertia::render('Admin/CalendarManage', ['leagues' => [$league]]);
+    }
+
     public function preview(Request $request, FixtureImport $import): JsonResponse
     {
         $league = $this->adminLeague($request);

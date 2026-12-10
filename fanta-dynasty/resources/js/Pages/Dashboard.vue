@@ -109,20 +109,12 @@ const formatNumber = (value) => value == null ? '—' : number.format(value);
                 </dl>
 
                 <div class="dashboard-content" :class="{ 'dashboard-content-single': !fixtureBanner?.league }">
-                    <section class="overview" aria-labelledby="summary-title">
+                    <section
+                        class="overview"
+                        :class="{ 'overview-campionato': fixtureBanner?.main?.competition === 'campionato' }"
+                        aria-labelledby="summary-title"
+                    >
                         <h2 id="summary-title" class="section-title">Indicatori squadra</h2>
-                        <article class="card title-card">
-                            <div class="flex items-center justify-between gap-3">
-                                <h3>Probabilità titolo</h3>
-                                <p class="text-3xl font-extrabold tracking-tight tabular-nums">
-                                    {{ stats?.probabilita_vittoria == null ? '—' : formatNumber(stats.probabilita_vittoria) + '%' }}
-                                </p>
-                            </div>
-                            <div v-if="stats?.probabilita_vittoria != null" class="probability-bar" aria-hidden="true">
-                                <span :style="{ width: Math.min(100, Math.max(0, stats.probabilita_vittoria)) + '%' }"></span>
-                            </div>
-                        </article>
-
                         <div class="players">
                             <article class="card player-card">
                                 <h3>Top player in rosa</h3>
@@ -141,6 +133,17 @@ const formatNumber = (value) => value == null ? '—' : number.format(value);
                                 </p>
                             </article>
                         </div>
+                        <article class="card title-card">
+                            <div class="flex items-center justify-between gap-3">
+                                <h3>Probabilità titolo</h3>
+                                <p class="text-3xl font-extrabold tracking-tight tabular-nums">
+                                    {{ stats?.probabilita_vittoria == null ? '—' : formatNumber(stats.probabilita_vittoria) + '%' }}
+                                </p>
+                            </div>
+                            <div v-if="stats?.probabilita_vittoria != null" class="probability-bar" aria-hidden="true">
+                                <span :style="{ width: Math.min(100, Math.max(0, stats.probabilita_vittoria)) + '%' }"></span>
+                            </div>
+                        </article>
                     </section>
 
                     <aside v-if="fixtureBanner?.league" class="league-banner" aria-labelledby="league-match-title">
@@ -280,6 +283,11 @@ const formatNumber = (value) => value == null ? '—' : number.format(value);
 .dashboard-content { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 18px; align-items: start; }
 .dashboard-content-single { grid-template-columns: minmax(0, 1fr); }
 .overview { display: grid; gap: 14px; }
+.overview .title-card { grid-row: 2; }
+.overview-campionato { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.overview-campionato .section-title { grid-column: 1 / -1; }
+.overview-campionato .players { display: contents; }
+.overview-campionato .title-card { grid-row: auto; }
 .section-title { font-size: 1.15rem; font-weight: 800; letter-spacing: -.02em; }
 .card { padding: 17px 19px; }
 .probability-bar { margin-top: 11px; height: 7px; overflow: hidden; border-radius: 999px; background: #ebeff5; }
@@ -303,6 +311,7 @@ const formatNumber = (value) => value == null ? '—' : number.format(value);
 }
 @media (max-width: 640px) {
     .dashboard { padding: 16px 14px 30px; }
+    .overview-campionato { grid-template-columns: minmax(0, 1fr); }
     .hero { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 22px; }
     .valuation { padding: 15px 0 0; border-top: 1px solid #9faeff60; border-left: 0; }
     .metrics, .players { gap: 9px; }

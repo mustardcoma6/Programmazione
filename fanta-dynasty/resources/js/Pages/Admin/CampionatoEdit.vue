@@ -1,6 +1,5 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import CalendarImport from './CalendarImport.vue';
 import { useForm, Head } from '@inertiajs/vue3';
 
 const props = defineProps({
@@ -33,7 +32,6 @@ const submit = () => {
         </template>
 
         <div class="mx-auto max-w-6xl space-y-6 px-4 py-8">
-            <CalendarImport />
             <h2 class="mx-auto max-w-4xl text-lg font-extrabold text-slate-900">Aggiorna la classifica di campionato</h2>
             <div class="max-w-4xl mx-auto bg-white shadow-2xl rounded-[2.5rem] overflow-hidden">
                 

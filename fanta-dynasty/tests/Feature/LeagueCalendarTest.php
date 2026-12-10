@@ -70,6 +70,17 @@ class LeagueCalendarTest extends TestCase
         $this->postJson(route('admin.calendar.publish'), $payload)->assertForbidden();
     }
 
+    public function test_calendar_management_has_its_own_admin_page(): void
+    {
+        $this->withoutVite();
+        $this->actingAs($this->admin)->get(route('admin.calendar.edit'))
+            ->assertOk()->assertInertia(fn ($page) => $page->component('Admin/CalendarManage'));
+        $this->get(route('admin.campionato.edit'))
+            ->assertOk()->assertInertia(fn ($page) => $page->component('Admin/CampionatoEdit'));
+
+        $this->actingAs($this->member)->get(route('admin.calendar.edit'))->assertForbidden();
+    }
+
     public function test_cup_is_featured_when_its_round_matches_the_league_fixture(): void
     {
         $date = now('Europe/Rome')->addDays(3)->toDateString();

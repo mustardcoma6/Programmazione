@@ -40,6 +40,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/admin/gestione-listone', [PlayerController::class, 'adminIndex'])->name('admin.players');
     Route::get('/admin/gestione-finanze', [LeagueController::class, 'manageFinances'])->name('admin.finances');
     Route::get('/admin/gestione-primavera', [LeagueController::class, 'managePrimavera'])->name('admin.primavera');
+    Route::get('/admin/gestione-calendario', [LeagueCalendarController::class, 'edit'])->name('admin.calendar.edit');
     Route::post('/admin/campionato/calendario/anteprima', [LeagueCalendarController::class, 'preview'])->name('admin.calendar.preview');
     Route::post('/admin/campionato/calendario', [LeagueCalendarController::class, 'publish'])->name('admin.calendar.publish');
     Route::get('/admin/campionato', [LeagueController::class, 'editCampionato'])->name('admin.campionato.edit');

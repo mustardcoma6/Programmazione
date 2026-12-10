@@ -71,6 +71,7 @@ const isAdmin = computed(() => hasLeague.value && leagues.value[0]?.admin_id ===
                                     <DropdownLink :href="route('admin.players')">Gestione Listone</DropdownLink>
                                     <DropdownLink :href="route('admin.finances')">Gestione Finanze</DropdownLink>
                                     <DropdownLink :href="route('admin.campionato.edit')">🏆 Gestione Campionato</DropdownLink>
+                                    <DropdownLink :href="route('admin.calendar.edit')">Gestione Calendario</DropdownLink>
                                 </template>
                             </Dropdown>
                         </div>
@@ -135,6 +136,9 @@ const isAdmin = computed(() => hasLeague.value && leagues.value[0]?.admin_id ===
                         <ResponsiveNavLink :href="route('admin.campionato.edit')" :active="route().current('admin.campionato.edit')">
                         🏆 Gestione Campionato
                     </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('admin.calendar.edit')" :active="route().current('admin.calendar.edit')">
+                            Gestione Calendario
+                        </ResponsiveNavLink>
                     </div>
 
                     <!-- SEZIONE UTENTE (Profilo ed Esci) -->
