@@ -1,0 +1,245 @@
+.societa-page {
+    --societa-ink: #131f37;
+    --societa-muted: #52647a;
+    --societa-line: #dce4ef;
+    --societa-blue: #233d7d;
+    --societa-green: #00644c;
+    width: min(1160px, calc(100% - 48px));
+    margin: auto;
+    padding: 27px 0 42px;
+    color: var(--societa-ink);
+}
+
+.societa-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr minmax(330px, 49%);
+    align-items: center;
+    gap: 24px;
+    padding: 28px 30px;
+    border-radius: 20px;
+    background: linear-gradient(112deg, #0d1934 17%, #172b58 68%, #233d83);
+    color: #fff;
+    box-shadow: 0 12px 25px #152b5d17;
+}
+
+.societa-hero::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: -120%;
+    right: -12%;
+    width: 52%;
+    height: 345%;
+    transform: rotate(34deg);
+    border: 1px solid #b1c9ff1e;
+    box-shadow: 0 0 0 32px #bdd4ff0c, 0 0 0 64px #bdd4ff09, 0 0 0 96px #bdd4ff06;
+    pointer-events: none;
+}
+
+.societa-hero-spring {
+    background: linear-gradient(112deg, #0d2236 17%, #103a49 68%, #175751);
+}
+
+.societa-hero-spring::after {
+    border-color: #b3ffdb25;
+    box-shadow: 0 0 0 32px #afffdf13, 0 0 0 64px #afffdf0e, 0 0 0 96px #afffdf09;
+}
+
+.societa-team {
+    margin-bottom: 4px;
+    color: #c4d2ff;
+    font-size: .75rem;
+    font-weight: 750;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+}
+
+.societa-hero-spring .societa-team { color: #b4edda; }
+
+.societa-hero h1 {
+    font-size: clamp(2.125rem, 5vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -.05em;
+}
+
+.societa-page h2 {
+    font-size: 1.3rem;
+    font-weight: 750;
+    letter-spacing: -.025em;
+}
+
+.societa-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.societa-hero-spring .societa-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.societa-metrics > div {
+    padding: 12px 14px;
+    border: 1px solid #ffffff36;
+    border-radius: 12px;
+    background: #ffffff13;
+}
+
+.societa-metrics dt { color: #e0e5ff; font-size: .8rem; font-weight: 600; }
+.societa-hero-spring dt { color: #c7f5e5; }
+.societa-metrics dd {
+    margin-top: 3px;
+    font-size: 1.7rem;
+    font-weight: 780;
+    line-height: 1.1;
+    letter-spacing: -.03em;
+}
+
+.societa-metrics small { color: #d9e7ff; font-size: .8rem; letter-spacing: normal; }
+
+.societa-contracts {
+    overflow: hidden;
+    margin-top: 19px;
+    border: 1px solid var(--societa-line);
+    border-radius: 17px;
+    background: #fff;
+}
+
+.societa-section-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 18px;
+}
+
+.societa-filters { display: flex; flex-wrap: wrap; gap: 7px; }
+.societa-filter {
+    padding: 5px 9px;
+    border: 1px solid var(--societa-line);
+    border-radius: 8px;
+    background: #fff;
+    color: #354963;
+    font-size: .85rem;
+    font-weight: 650;
+}
+
+.societa-filter[aria-pressed='true'] {
+    border-color: var(--societa-blue);
+    background: var(--societa-blue);
+    color: #fff;
+}
+
+.societa-page button:focus-visible { outline: 2px solid #385fd0; outline-offset: 2px; }
+.societa-page button:disabled { cursor: default; opacity: .46; }
+.societa-table-wrap { overflow-x: auto; }
+.societa-table { width: 100%; text-align: left; }
+.societa-table th, .societa-table td { padding: 10px 15px; border-bottom: 1px solid #ecf0f6; }
+.societa-table thead th { background: #edf2f8; color: #425773; font-size: .82rem; font-weight: 750; }
+.societa-table tbody tr:last-child > * { border-bottom: 0; }
+.societa-table tbody tr:hover { background: #f8faff; }
+.societa-table th:last-child, .societa-table td:last-child { text-align: right; }
+
+.societa-player-name { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.societa-role {
+    display: inline-grid;
+    place-items: center;
+    min-width: 25px;
+    min-height: 25px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: .8rem;
+    font-weight: 800;
+    background: #edf2f8;
+}
+
+.societa-role[data-role='P'] { background: #fff1cd; color: #755207; }
+.societa-role[data-role='D'] { background: #dbf3e7; color: #125b42; }
+.societa-role[data-role='C'] { background: #e2ecff; color: #203e8d; }
+.societa-role[data-role='A'] { background: #ffeaeb; color: #98283f; }
+
+.societa-junior {
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: #f0ebff;
+    color: #5a378b;
+    font-size: .75rem;
+}
+
+.societa-date { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.societa-date-soon { padding: 3px 6px; border-radius: 6px; background: #fff3dd; color: #974506; font-weight: 700; }
+.societa-clause { width: 5.2rem; padding: 3px 5px; border-color: #c6d3e6; border-radius: 6px; font-size: .9rem; }
+.societa-cost strong, .societa-cost small { display: block; white-space: nowrap; }
+.societa-cost small { color: var(--societa-green); font-size: .82rem; font-weight: 700; }
+.societa-cell-label { display: none; }
+.societa-renew { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.societa-stepper {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #d6e0ef;
+    border-radius: 7px;
+    background: #f8faff;
+    color: var(--societa-blue);
+}
+.societa-stepper button { width: 30px; min-height: 30px; font-weight: 800; }
+.societa-stepper output { min-width: 29px; text-align: center; font-size: .875rem; font-weight: 700; }
+.societa-save { padding: 5px 9px; border-radius: 7px; background: #00644c; color: #fff; font-size: .8rem; font-weight: 700; }
+
+.societa-youth-section { margin-top: 21px; }
+.societa-youth-section > h2 { margin-bottom: 12px; }
+.societa-youth-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+.societa-youth-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 138px;
+    padding: 17px;
+    border: 1px solid var(--societa-line);
+    border-radius: 15px;
+    background: #fff;
+}
+.societa-youth-featured { border-color: #96d6bd; background: #f2fbf7; }
+.societa-youth-row { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
+.societa-youth-row h3 { font-size: 1.2rem; font-weight: 750; letter-spacing: -.025em; }
+.societa-talent { color: var(--societa-green); font-size: .8rem; font-weight: 750; }
+.societa-muted { color: var(--societa-muted); font-size: .8rem; }
+.societa-investment { text-align: right; color: var(--societa-green); white-space: nowrap; }
+.societa-investment strong, .societa-investment span { display: block; }
+.societa-empty { padding: 14px 18px; color: var(--societa-muted); }
+
+@media (max-width: 800px) {
+    .societa-page { width: calc(100% - 30px); }
+    .societa-hero { grid-template-columns: 1fr; gap: 16px; }
+    .societa-table th, .societa-table td { padding-inline: 9px; }
+    .societa-youth-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+    .societa-page { padding-top: 16px; }
+    .societa-hero { padding: 19px 15px; }
+    .societa-metrics > div { padding: 9px; }
+    .societa-metrics dd { font-size: 1.35rem; }
+    .societa-section-header { padding: 12px; }
+    .societa-filters { gap: 5px; }
+    .societa-table-wrap { overflow: visible; }
+    .societa-table, .societa-table tbody { display: block; }
+    .societa-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .societa-table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 9px 5px;
+        padding: 10px 12px;
+        border-top: 1px solid var(--societa-line);
+    }
+    .societa-table th, .societa-table td, .societa-table td:last-child { padding: 0; border: 0; text-align: left; }
+    .societa-table tbody th { grid-column: 1 / -1; }
+    .societa-cell-label { display: block; margin-bottom: 2px; color: var(--societa-muted); font-size: .8rem; }
+    .societa-stepper button { width: 29px; min-height: 36px; }
+    .societa-stepper output { min-width: 22px; }
+    .societa-youth-grid { grid-template-columns: 1fr; }
+    .societa-youth-card { min-height: 113px; }
+}
