@@ -4,7 +4,7 @@ namespace App\Services;
 
 class FormulaUno
 {
-    public const EUROPEAN_ROUNDS = [16, 17, 18, 19, 20, 21, 22, 23, 24, 25];
+    public const EUROPEAN_ROUNDS = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
     public const ITALIAN_ROUNDS = [34, 35, 36, 37, 38];
     public const EUROPEAN_POINTS = [10, 9, 8, 7, 6];
     public const ITALIAN_POINTS = [10, 8, 7, 6, 5, 4, 3, 2, 1, 0];
