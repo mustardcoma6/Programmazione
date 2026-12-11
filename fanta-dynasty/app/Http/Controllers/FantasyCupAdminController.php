@@ -8,14 +8,16 @@ use App\Models\League;
 use App\Models\LeagueParticipant;
 use App\Services\FantasyCups;
 use App\Services\FixtureImport;
+use App\Services\HistoricalRanking;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class FantasyCupAdminController extends Controller
 {
+    public function __construct(private HistoricalRanking $ranking) {}
+
     public function settings(Request $request): JsonResponse
     {
         $league = $this->adminLeague($request);
@@ -36,8 +38,7 @@ class FantasyCupAdminController extends Controller
             throw ValidationException::withMessages(['europa_teams' => 'Una squadra non può appartenere a entrambi i gironi.']);
         }
 
-        $settings = DB::transaction(function () use ($league, $data) {
-            League::whereKey($league->id)->lockForUpdate()->firstOrFail();
+        $settings = $this->ranking->trackPositionChanges($league, function () use ($league, $data) {
             $settings = FantasyCupSetting::firstOrNew(['league_id' => $league->id]);
             foreach (['champions', 'europa'] as $competition) {
                 $field = $competition.'_teams';
@@ -51,7 +52,7 @@ class FantasyCupAdminController extends Controller
             $settings->save();
 
             return $settings;
-        }, 3);
+        });
 
         return response()->json(['settings' => $settings]);
     }
@@ -114,8 +115,7 @@ class FantasyCupAdminController extends Controller
 
     private function storeScores(League $league, array $rows): void
     {
-        DB::transaction(function () use ($league, $rows): void {
-            League::whereKey($league->id)->lockForUpdate()->firstOrFail();
+        $this->ranking->trackPositionChanges($league, function () use ($league, $rows): void {
             foreach (array_chunk($rows, 100) as $chunk) {
                 FantasyRoundScore::upsert(
                     array_map(fn ($row) => ['league_id' => $league->id, ...$row], $chunk),
@@ -123,7 +123,7 @@ class FantasyCupAdminController extends Controller
                     ['fantasy_score'],
                 );
             }
-        }, 3);
+        });
     }
 
     public function saveDraw(Request $request, FantasyCups $cups): JsonResponse
@@ -150,8 +150,7 @@ class FantasyCupAdminController extends Controller
             'final.legs.34.second_score' => ['nullable', 'numeric', 'between:0,999.99', 'decimal:0,2'],
         ]);
 
-        DB::transaction(function () use ($league, $data, $cups): void {
-            League::whereKey($league->id)->lockForUpdate()->firstOrFail();
+        $this->ranking->trackPositionChanges($league, function () use ($league, $data, $cups): void {
             $competition = $data['competition'];
             $qualified = $cups->competitions($league)[$competition]['playoffs']['qualified'];
             $selected = [];
@@ -192,7 +191,7 @@ class FantasyCupAdminController extends Controller
             FantasyCupSetting::updateOrCreate(['league_id' => $league->id], [
                 $competition.'_draw' => ['semifinals' => $semifinals, 'final' => $final],
             ]);
-        }, 3);
+        });
 
         return response()->json(['saved' => true]);
     }

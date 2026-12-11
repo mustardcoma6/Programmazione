@@ -92,6 +92,30 @@ class HistoricalRankingTest extends TestCase
         $this->assertSame(6, $rows()[$ids[0]]['points']);
     }
 
+    public function test_cup_qualifications_record_positions_only_if_the_order_changes(): void
+    {
+        $admin = User::factory()->create();
+        $league = League::create(['admin_id' => $admin->id, 'name' => 'Ranking', 'invite_code' => 'RANKMOVE']);
+        $ids = [];
+        for ($position = 0; $position < 5; $position++) {
+            $ids[] = $this->participant($league, $position === 0 ? $admin : User::factory()->create(), "Squadra {$position}")->id;
+        }
+        $this->participant($league, User::factory()->create(), 'Squadra precedente')
+            ->forceFill(['ranking_base_points' => 1])->save();
+
+        $rows = fn () => app(HistoricalRanking::class)->rows($league);
+        $this->assertSame([0, 0, 0, 0, 0, 0], $rows()->pluck('movement')->all());
+        $payload = ['champions_teams' => $ids, 'europa_teams' => []];
+        $this->actingAs($admin)->postJson(route('admin.cups.settings'), $payload)->assertOk();
+        $this->assertSame([1, 1, 1, 1, 1, -5], $rows()->pluck('movement')->all());
+
+        $this->postJson(route('admin.cups.settings'), $payload)->assertOk();
+        $this->postJson(route('admin.cups.scores'), [
+            'series_round' => 17, 'scores' => [['id' => $ids[0], 'fantasy_score' => 85]],
+        ])->assertOk();
+        $this->assertSame([1, 1, 1, 1, 1, -5], $rows()->pluck('movement')->all());
+    }
+
     public function test_admin_adjustments_are_league_scoped_and_update_the_public_ranking(): void
     {
         $this->withoutVite();
@@ -119,13 +143,16 @@ class HistoricalRankingTest extends TestCase
         $this->patch(route('admin.rankings.update'), $payload)->assertRedirect(route('admin.rankings.edit'));
         $this->patch(route('admin.rankings.update'), $payload)->assertRedirect(route('admin.rankings.edit'));
         $this->get(route('league.ranking'))->assertInertia(fn ($page) => $page->component('Lega/Ranking')
-            ->where('ranking.0.id', $second->id)->where('ranking.0.points', 47)
-            ->where('ranking.1.id', $first->id)->where('ranking.1.points', 44));
+            ->where('ranking.0.id', $second->id)->where('ranking.0.points', 47)->where('ranking.0.movement', 1)
+            ->where('ranking.1.id', $first->id)->where('ranking.1.points', 44)->where('ranking.1.movement', -1));
         $this->get(route('dashboard'))->assertInertia(fn ($page) => $page->where('stats.generalRank', 2));
 
         $this->patch(route('admin.rankings.update'), ['adjustments' => [['id' => $first->id, 'points' => 0]]])
             ->assertRedirect(route('admin.rankings.edit'));
         $this->assertDatabaseHas('league_participants', ['id' => $first->id, 'ranking_adjustment' => 0]);
         $this->assertDatabaseHas('league_participants', ['id' => $second->id, 'ranking_adjustment' => 3]);
+        $this->get(route('league.ranking'))->assertInertia(fn ($page) => $page
+            ->where('ranking.0.id', $first->id)->where('ranking.0.movement', 1)
+            ->where('ranking.1.id', $second->id)->where('ranking.1.movement', -1));
     }
 }

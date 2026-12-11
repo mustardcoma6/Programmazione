@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Models\League;
 use App\Models\LeagueParticipant;
+use Closure;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class HistoricalRanking
 {
@@ -20,7 +22,7 @@ class HistoricalRanking
         $bonuses = $this->bonuses($this->cups->competitions($league));
 
         return LeagueParticipant::where('league_id', $league->id)
-            ->get(['id', 'user_id', 'team_name', 'ranking_base_points', 'ranking_adjustment'])
+            ->get(['id', 'user_id', 'team_name', 'ranking_base_points', 'ranking_adjustment', 'ranking_previous_position'])
             ->map(function (LeagueParticipant $team) use ($bonuses): array {
                 $base = (int) $team->ranking_base_points;
                 $adjustment = (int) $team->ranking_adjustment;
@@ -36,11 +38,39 @@ class HistoricalRanking
                     'bonuses' => $byCompetition,
                     'automatic' => $automatic,
                     'points' => $base + $automatic + $adjustment,
+                    'previous_position' => $team->ranking_previous_position,
                 ];
             })
             ->sortBy([['points', 'desc'], ['name', 'asc'], ['id', 'asc']])
             ->values()
-            ->map(fn (array $team, int $index) => [...$team, 'position' => $index + 1]);
+            ->map(function (array $team, int $index): array {
+                $position = $index + 1;
+
+                return [
+                    ...$team,
+                    'position' => $position,
+                    'movement' => $team['previous_position'] === null ? 0 : (int) $team['previous_position'] - $position,
+                ];
+            });
+    }
+
+    public function trackPositionChanges(League $league, Closure $update): mixed
+    {
+        return DB::transaction(function () use ($league, $update): mixed {
+            League::whereKey($league->id)->lockForUpdate()->firstOrFail();
+            $before = $this->rows($league)->pluck('position', 'id')->all();
+            $result = $update();
+            $after = $this->rows($league)->pluck('position', 'id')->all();
+
+            if ($before !== $after) {
+                foreach ($before as $id => $position) {
+                    LeagueParticipant::where('league_id', $league->id)->whereKey($id)
+                        ->update(['ranking_previous_position' => $position]);
+                }
+            }
+
+            return $result;
+        }, 3);
     }
 
     private function bonuses(array $cups): array

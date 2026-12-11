@@ -7,7 +7,6 @@ use App\Models\LeagueParticipant;
 use App\Services\HistoricalRanking;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -31,7 +30,7 @@ class HistoricalRankingController extends Controller
         return Inertia::render('Admin/Ranking', ['ranking' => $ranking->rows($league)]);
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(Request $request, HistoricalRanking $ranking): RedirectResponse
     {
         $league = $this->adminLeague($request);
         $data = $request->validate([
@@ -40,12 +39,12 @@ class HistoricalRankingController extends Controller
             'adjustments.*.points' => ['required', 'integer', 'between:-1000000,1000000'],
         ]);
 
-        DB::transaction(function () use ($league, $data): void {
+        $ranking->trackPositionChanges($league, function () use ($league, $data): void {
             foreach ($data['adjustments'] as $row) {
                 LeagueParticipant::where('league_id', $league->id)->whereKey($row['id'])
                     ->update(['ranking_adjustment' => $row['points']]);
             }
-        }, 3);
+        });
 
         return to_route('admin.rankings.edit');
     }

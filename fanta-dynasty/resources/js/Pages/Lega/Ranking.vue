@@ -10,6 +10,10 @@ defineProps({
 const user = usePage().props.auth.user;
 
 const isMe = (team) => team.user_id === user.id;
+const movementLabel = (movement) => {
+    const places = Math.abs(movement);
+    return `${movement > 0 ? 'Salita' : 'Scesa'} di ${places} ${places === 1 ? 'posizione' : 'posizioni'}`;
+};
 </script>
 
 <template>
@@ -34,9 +38,22 @@ const isMe = (team) => team.user_id === user.id;
                             
                             <!-- POSIZIONE -->
                             <td class="p-6 w-24">
-                                <div class="w-10 h-10 rounded-2xl flex items-center justify-center font-black text-lg" 
-                                      :class="isMe(pres) ? 'bg-white text-indigo-600' : (index < 3 ? 'bg-yellow-400 text-yellow-900' : 'bg-gray-100 text-gray-400')">
-                                    {{ pres.position }}
+                                <div class="flex items-center gap-2">
+                                    <div
+                                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-lg font-black"
+                                        :class="isMe(pres) ? 'bg-white text-indigo-600' : (index < 3 ? 'bg-yellow-400 text-yellow-900' : 'bg-gray-100 text-gray-400')"
+                                    >
+                                        {{ pres.position }}
+                                    </div>
+                                    <span
+                                        v-if="pres.movement"
+                                        class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-sm font-bold"
+                                        :class="pres.movement > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'"
+                                        :title="movementLabel(pres.movement)"
+                                    >
+                                        <span aria-hidden="true">{{ pres.movement > 0 ? '↑' : '↓' }}</span>
+                                        <span class="sr-only">{{ movementLabel(pres.movement) }}</span>
+                                    </span>
                                 </div>
                             </td>
 

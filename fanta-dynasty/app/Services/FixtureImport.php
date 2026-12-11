@@ -8,12 +8,13 @@ use App\Models\LeagueFixture;
 use App\Models\LeagueParticipant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class FixtureImport
 {
+    public function __construct(private HistoricalRanking $ranking) {}
+
     public function prepare(Request $request, League $league): array
     {
         $data = $request->validate([
@@ -70,8 +71,7 @@ class FixtureImport
 
     public function publish(League $league, string $competition, array $matches): void
     {
-        DB::transaction(function () use ($league, $competition, $matches): void {
-            League::whereKey($league->id)->lockForUpdate()->firstOrFail();
+        $this->ranking->trackPositionChanges($league, function () use ($league, $competition, $matches): void {
 
             foreach ($matches as $match) {
                 $fixture = LeagueFixture::firstOrNew([
@@ -97,7 +97,7 @@ class FixtureImport
                     }
                 }
             }
-        }, 3);
+        });
     }
 
     public function teamKey(string $name): string
