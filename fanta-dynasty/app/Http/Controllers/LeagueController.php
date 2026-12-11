@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\{League, LeagueParticipant, Roster, PrimaveraRoster, RealPlayer, User, MarketSession, MarketValueHistory, Lineup, LineupDetail};
+use App\Services\HistoricalRanking;
 use App\Services\LeagueCalendar;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -11,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 class LeagueController extends Controller
 {
-    public function dashboard(LeagueCalendar $calendar)
+    public function dashboard(LeagueCalendar $calendar, HistoricalRanking $ranking)
     {
         $user = auth()->user();
         $leagues = $user->leagues()->get(); 
@@ -118,20 +119,11 @@ $topYoungPrice = $topYoung ? ($topYoung->purchase_price ?? $topYoung->player->qu
 $topYoungQuotation = $topYoung ? ($topYoung->player->quotation ?? $topYoung->player->initial_value ?? 0) : 0;
 $topYoungEuro = number_format(0.26 * (float)$topYoungQuotation, 2, ',', '.') . ' €';
 
-            // Calcolo posizione esatta nella tabella Ranking Storico Ufficiale
-            $rankingData = [
-                'SANTOS', 'BOTAFOGO', 'PALMEIRAS', 'ATLETICO G MINEIRO', 
-                'VASCO DE GAMA', 'CORINTHIANS', 'FLAMENGO', 'CRUZEIRO E.C.', 
-                'FLUMINENSE', 'SAO PAULO'
-            ];
-            
-            $posRanking = false;
-            if ($myData && $myData->team_name) {
-                $posRanking = array_search(strtoupper(trim($myData->team_name)), array_map('strtoupper', $rankingData));
-            }
+            $historicalPosition = $ranking->rows($firstLeague)
+                ->firstWhere('id', $myData?->id)['position'] ?? null;
 
             $stats = [
-                'generalRank' => ($posRanking !== false) ? ($posRanking + 1) : '-',
+                'generalRank' => $historicalPosition,
                 'rank' => LeagueParticipant::where('league_id', $firstLeague->id)->where('remaining_budget', '>', $myData->remaining_budget)->count() + 1,
                 'topPlayer' => $topSigning ? $topSigning->player->name : 'Nessuno',
                 'topPrice' => $topSigning ? $topSigning->purchase_price : 0,
@@ -278,5 +270,4 @@ $topYoungEuro = number_format(0.26 * (float)$topYoungQuotation, 2, ',', '.') . '
     
     // --- UTILITY ---
     public function societaIndex() { $l = auth()->user()->leagues()->first(); $parts = LeagueParticipant::where('league_id', $l->id)->with('user')->get(); foreach ($parts as $p) { $p->years_used = Roster::where('league_id', $l->id)->where('user_id', $p->user_id)->sum('contract_years'); } return Inertia::render('Societa/Index', ['league' => $l, 'participants' => $parts]); }
-    public function rankingIndex() { $rankingData = [['name' => 'SANTOS', 'points' => 49], ['name' => 'BOTAFOGO', 'points' => 44], ['name' => 'PALMEIRAS', 'points' => 43], ['name' => 'ATLETICO G MINEIRO', 'points' => 36], ['name' => 'VASCO DE GAMA', 'points' => 30], ['name' => 'CORINTHIANS', 'points' => 30], ['name' => 'FLAMENGO', 'points' => 26], ['name' => 'CRUZEIRO E.C.', 'points' => 18], ['name' => 'FLUMINENSE', 'points' => 0], ['name' => 'SAO PAULO', 'points' => 0]]; return Inertia::render('Lega/Ranking', ['ranking' => $rankingData, 'lastUpdate' => now()->format('d/m/Y')]); }
 }

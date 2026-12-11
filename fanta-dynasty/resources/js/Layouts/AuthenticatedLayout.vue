@@ -45,6 +45,7 @@ const gestioneLinks = [
     { name: 'admin.finances', label: 'Gestione Finanze' },
     { name: 'admin.players', label: 'Gestione Listone' },
     { name: 'admin.primavera', label: 'Gestione Primavera' },
+    { name: 'admin.rankings.edit', label: 'Gestione Ranking' },
     { name: 'admin.rosters', label: 'Gestione Rose' },
 ];
 </script>

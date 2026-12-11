@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\{ProfileController, LeagueController, PlayerController, MarketController, LineupController, TeamController};
 use App\Http\Controllers\LeagueCalendarController;
+use App\Http\Controllers\HistoricalRankingController;
 use App\Http\Controllers\FantasyCupAdminController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -23,7 +24,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/lega/calendario', [LeagueCalendarController::class, 'calendar'])->name('league.calendar');
     Route::get('/lega/classifica', [LeagueCalendarController::class, 'standings'])->name('league.standings');
     Route::get('/societa-anagrafe', [LeagueController::class, 'societaIndex'])->name('societa.index');
-    Route::get('/lega/ranking', [LeagueController::class, 'rankingIndex'])->name('league.ranking');
+    Route::get('/lega/ranking', [HistoricalRankingController::class, 'index'])->name('league.ranking');
     Route::get('/lega/sala-trofei', function() { return redirect()->route('societa.index'); })->name('league.trophies');
     Route::get('/players', [PlayerController::class, 'index'])->name('players.index');
     Route::get('/storia', function() { return Inertia::render('History/Index'); })->name('history.index');
@@ -36,6 +37,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/market/close-all', [MarketController::class, 'closeMarketNow'])->name('market.close-all');
 
     // GESTIONE ADMIN
+    Route::get('/admin/gestione-ranking', [HistoricalRankingController::class, 'edit'])->name('admin.rankings.edit');
+    Route::patch('/admin/gestione-ranking', [HistoricalRankingController::class, 'update'])->name('admin.rankings.update');
     Route::get('/admin/gestione-rose', [LeagueController::class, 'manageRosters'])->name('admin.rosters');
     Route::get('/admin/gestione-budget', [LeagueController::class, 'manageCredits'])->name('admin.credits');
     Route::get('/admin/gestione-listone', [PlayerController::class, 'adminIndex'])->name('admin.players');
