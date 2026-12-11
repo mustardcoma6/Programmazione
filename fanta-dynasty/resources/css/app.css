@@ -1,6 +1,13 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    body {
+        background: #fff url('/images/football-pitches.webp') repeat center top / 624px 424px;
+    }
+}
+
 /* Colori Ruoli Fantagest */
 .role-P { color: #FFD700 !important; font-weight: 900; } /* Giallo Oro */
 .role-D { color: #006400 !important; font-weight: 900; } /* Verde Scuro */

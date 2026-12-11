@@ -11,7 +11,7 @@ import { Head, Link } from '@inertiajs/vue3';
         />
     </Head>
 
-    <main class="flex min-h-screen items-center bg-slate-100 px-5 py-12 sm:px-8">
+    <main class="flex min-h-screen items-center px-5 py-12 sm:px-8">
         <section
             aria-labelledby="fantagest-title"
             class="mx-auto w-full max-w-4xl rounded-3xl border-b-8 border-indigo-700 bg-indigo-950 px-7 py-12 text-white shadow-xl sm:px-16 sm:py-20"
