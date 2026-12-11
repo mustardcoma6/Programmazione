@@ -54,12 +54,13 @@ class FantasyCups
                 continue;
             }
 
+            $phase = $competition === 'coppa' ? 'Formula Uno' : 'Fase a gironi';
             $turn = 0;
             foreach ($cup['days'] as $round => $day) {
                 $turn++;
                 foreach ($day['rows'] as $entry) {
                     $events[] = [
-                        ...$this->event($competition, $round, 'Formula Uno · Giornata '.$turn),
+                        ...$this->event($competition, $round, $phase.' · Giornata '.$turn),
                         'id' => "{$competition}-{$round}-{$entry['id']}",
                         'home_id' => $entry['id'], 'home' => $entry['name'],
                         'is_formula' => true, 'played' => $day['status'] !== 'pending',

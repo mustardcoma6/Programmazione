@@ -107,7 +107,7 @@ class LeagueCalendarTest extends TestCase
 
         $fixtures = app(LeagueCalendar::class)->upcoming($this->league, $this->santos->id);
         $this->assertSame('champions', $fixtures['main']['competition']);
-        $this->assertSame('Formula Uno · Giornata 1', $fixtures['main']['phase']);
+        $this->assertSame('Fase a gironi · Giornata 1', $fixtures['main']['phase']);
         $this->assertSame(17, $fixtures['main']['series_round']);
         $this->assertSame($date, $fixtures['main']['match_date']);
         $this->assertSame('campionato', $fixtures['league']['competition']);
@@ -143,7 +143,7 @@ class LeagueCalendarTest extends TestCase
         $this->assertSame(range(34, 38), array_keys($cups['coppa']['days']));
         $fixtures = app(LeagueCalendar::class)->fixtures($this->league);
         $lastRound = $fixtures->firstWhere('id', 'champions-26-'.$this->santos->id);
-        $this->assertSame('Formula Uno · Giornata 10', $lastRound['phase']);
+        $this->assertSame('Fase a gironi · Giornata 10', $lastRound['phase']);
         $this->assertSame([10, 10, 9], array_slice(array_column($cups['champions']['days'][17]['rows'], 'points'), 0, 3));
         $this->assertSame([10, 10, 8], array_slice(array_column($cups['coppa']['days'][34]['rows'], 'points'), 0, 3));
         $this->assertSame([1700, 1700, 0], array_slice(array_column($cups['coppa']['days'][34]['rows'], 'prize_cents'), 0, 3));
