@@ -9,12 +9,44 @@ import { Link, usePage } from '@inertiajs/vue3';
 const showingNavigationDropdown = ref(false);
 const openSocieta = ref(false);
 const openLega = ref(false);
-const openMercato = ref(false);
+const openTrasferimenti = ref(false);
 
 const user = usePage().props.auth.user;
 const leagues = computed(() => usePage().props.leagues || []);
 const hasLeague = computed(() => leagues.value.length > 0);
 const isAdmin = computed(() => hasLeague.value && leagues.value[0]?.admin_id === user.id);
+
+const societaLinks = [
+    { name: 'roster.finances', label: 'Finanze' },
+    { name: 'roster.index', label: 'La mia rosa' },
+    { name: 'roster.primavera', label: 'Primavera' },
+];
+
+const legaLinks = [
+    { name: 'societa.index', label: 'Anagrafe' },
+    { name: 'league.calendar', label: 'Calendario' },
+    { name: 'league.standings', label: 'Classifica' },
+    { name: 'league.ranking', label: 'Ranking' },
+    { name: 'teams.index', label: 'Rose Avversarie' },
+    { name: 'league.trophies', label: 'Sala Trofei' },
+    { name: 'players.index', label: 'Svincolati' },
+];
+
+const trasferimentiLinks = [
+    { name: 'market.auctions', label: 'Aste e Scambi' },
+    { name: 'market.history', label: 'Cronologia' },
+];
+
+const gestioneLinks = [
+    { name: 'market.sessions', label: 'Calciomercato' },
+    { name: 'admin.credits', label: 'Gestione Budget' },
+    { name: 'admin.calendar.edit', label: 'Gestione Calendario' },
+    { name: 'admin.campionato.edit', label: 'Gestione Campionato' },
+    { name: 'admin.finances', label: 'Gestione Finanze' },
+    { name: 'admin.players', label: 'Gestione Listone' },
+    { name: 'admin.primavera', label: 'Gestione Primavera' },
+    { name: 'admin.rosters', label: 'Gestione Rose' },
+];
 </script>
 
 <template>
@@ -30,29 +62,25 @@ const isAdmin = computed(() => hasLeague.value && leagues.value[0]?.admin_id ===
                                 <Dropdown align="left" width="48">
                                     <template #trigger><button class="text-sm font-bold uppercase text-gray-500 h-16">Società ▼</button></template>
                                     <template #content>
-                                        <DropdownLink :href="route('roster.index')">La mia Rosa</DropdownLink>
-                                        <DropdownLink :href="route('roster.lineup')">Formazione</DropdownLink>
-                                        <DropdownLink :href="route('roster.finances')">Finanze</DropdownLink>
-                                        <DropdownLink :href="route('roster.primavera')">Primavera</DropdownLink>
+                                        <DropdownLink v-for="item in societaLinks" :key="item.name" :href="route(item.name)">
+                                            {{ item.label }}
+                                        </DropdownLink>
                                     </template>
                                 </Dropdown>
                                 <Dropdown align="left" width="48">
                                     <template #trigger><button class="text-sm font-bold uppercase text-gray-500 h-16">Lega ▼</button></template>
                                     <template #content>
-                                        <DropdownLink :href="route('societa.index')">Anagrafe</DropdownLink>
-                                        <DropdownLink :href="route('teams.index')">Rose Avversarie</DropdownLink>
-                                        <DropdownLink :href="route('league.ranking')">Ranking</DropdownLink>
-                                        <DropdownLink :href="route('league.calendar')">Calendario</DropdownLink>
-                                        <DropdownLink :href="route('league.standings')">Classifica</DropdownLink>
-                                        <DropdownLink :href="route('players.index')">Svincolati</DropdownLink>
-                                        <DropdownLink :href="route('league.trophies')">Sala Trofei</DropdownLink>
+                                        <DropdownLink v-for="item in legaLinks" :key="item.name" :href="route(item.name)">
+                                            {{ item.label }}
+                                        </DropdownLink>
                                     </template>
                                 </Dropdown>
                                 <Dropdown align="left" width="48">
-                                    <template #trigger><button class="text-sm font-bold uppercase text-gray-500 h-16">Calciomercato ▼</button></template>
+                                    <template #trigger><button class="text-sm font-bold uppercase text-gray-500 h-16">Trasferimenti ▼</button></template>
                                     <template #content>
-                                        <DropdownLink :href="route('market.auctions')">Aste e Scambi</DropdownLink>
-                                        <DropdownLink :href="route('market.history')">Cronologia</DropdownLink>
+                                        <DropdownLink v-for="item in trasferimentiLinks" :key="item.name" :href="route(item.name)">
+                                            {{ item.label }}
+                                        </DropdownLink>
                                     </template>
                                 </Dropdown>
                             </template>
@@ -64,18 +92,13 @@ const isAdmin = computed(() => hasLeague.value && leagues.value[0]?.admin_id ===
                             <Dropdown align="right" width="48">
                                 <template #trigger><button class="bg-red-50 text-red-600 px-4 py-2 rounded-xl text-[10px] font-black uppercase">⚙️ Gestione</button></template>
                                 <template #content>
-                                    <DropdownLink :href="route('market.sessions')">Nuova Sessione</DropdownLink>
-                                    <DropdownLink :href="route('admin.rosters')">Gestione Rose</DropdownLink>
-                                    <DropdownLink :href="route('admin.credits')">Gestione Budget</DropdownLink>
-                                    <DropdownLink :href="route('admin.primavera')">Gestione Primavera</DropdownLink>
-                                    <DropdownLink :href="route('admin.players')">Gestione Listone</DropdownLink>
-                                    <DropdownLink :href="route('admin.finances')">Gestione Finanze</DropdownLink>
-                                    <DropdownLink :href="route('admin.campionato.edit')">🏆 Gestione Campionato</DropdownLink>
-                                    <DropdownLink :href="route('admin.calendar.edit')">Gestione Calendario</DropdownLink>
+                                    <DropdownLink v-for="item in gestioneLinks" :key="item.name" :href="route(item.name)">
+                                        {{ item.label }}
+                                    </DropdownLink>
                                 </template>
                             </Dropdown>
                         </div>
-                        <div class="hidden sm:flex sm:items-center"><Dropdown align="right" width="48"><template #trigger><button class="uppercase font-bold text-xs text-gray-500">{{ user.name }} ▼</button></template><template #content><DropdownLink :href="route('profile.edit')">Profilo</DropdownLink><DropdownLink :href="route('logout')" method="post" as="button">Esci</DropdownLink></template></Dropdown></div>
+                        <div class="hidden sm:flex sm:items-center"><Dropdown align="right" width="48"><template #trigger><button class="uppercase font-bold text-xs text-gray-500">{{ user.name }} ▼</button></template><template #content><DropdownLink :href="route('logout')" method="post" as="button">Esci</DropdownLink><DropdownLink :href="route('profile.edit')">Profilo</DropdownLink></template></Dropdown></div>
                         <div class="-me-2 flex items-center sm:hidden"><button @click="showingNavigationDropdown = !showingNavigationDropdown" class="p-2 rounded-md text-gray-400"><svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24"><path :class="{'hidden': showingNavigationDropdown, 'inline-flex': !showingNavigationDropdown }" d="M4 6h16M4 12h16M4 18h16" /><path :class="{'hidden': !showingNavigationDropdown, 'inline-flex': showingNavigationDropdown }" d="M6 18L18 6M6 6l18 18" /></svg></button></div>
                     </div>
                 </div>
@@ -92,10 +115,9 @@ const isAdmin = computed(() => hasLeague.value && leagues.value[0]?.admin_id ===
                             <svg class="h-4 w-4 transform transition-transform" :class="{'rotate-180': openSocieta}" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M19 9l-7 7-7-7" /></svg>
                         </button>
                         <div v-show="openSocieta" class="bg-gray-50 pl-4">
-                            <ResponsiveNavLink :href="route('roster.index')">La mia Rosa</ResponsiveNavLink>
-                            <ResponsiveNavLink :href="route('roster.lineup')">Formazione</ResponsiveNavLink>
-                            <ResponsiveNavLink :href="route('roster.finances')">Finanze</ResponsiveNavLink>
-                            <ResponsiveNavLink :href="route('roster.primavera')">Primavera</ResponsiveNavLink>
+                            <ResponsiveNavLink v-for="item in societaLinks" :key="item.name" :href="route(item.name)" :active="route().current(item.name)">
+                                {{ item.label }}
+                            </ResponsiveNavLink>
                         </div>
 
                         <!-- TENDINA LEGA -->
@@ -104,23 +126,20 @@ const isAdmin = computed(() => hasLeague.value && leagues.value[0]?.admin_id ===
                             <svg class="h-4 w-4 transform transition-transform" :class="{'rotate-180': openLega}" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M19 9l-7 7-7-7" /></svg>
                         </button>
                         <div v-show="openLega" class="bg-gray-50 pl-4">
-                            <ResponsiveNavLink :href="route('societa.index')">Anagrafe</ResponsiveNavLink>
-                            <ResponsiveNavLink :href="route('teams.index')">Rose Avversarie</ResponsiveNavLink>
-                            <ResponsiveNavLink :href="route('league.ranking')">Ranking</ResponsiveNavLink>
-                            <ResponsiveNavLink :href="route('league.calendar')">Calendario</ResponsiveNavLink>
-                            <ResponsiveNavLink :href="route('league.standings')">Classifica</ResponsiveNavLink>
-                            <ResponsiveNavLink :href="route('players.index')">Svincolati</ResponsiveNavLink>
-                            <ResponsiveNavLink :href="route('league.trophies')">Sala Trofei</ResponsiveNavLink>
+                            <ResponsiveNavLink v-for="item in legaLinks" :key="item.name" :href="route(item.name)" :active="route().current(item.name)">
+                                {{ item.label }}
+                            </ResponsiveNavLink>
                         </div>
 
-                        <!-- TENDINA MERCATO -->
-                        <button @click="openMercato = !openMercato" class="w-full text-left pl-3 pr-4 py-2 font-bold text-gray-600 uppercase flex justify-between items-center">
-                            CALCIOMERCATO 
-                            <svg class="h-4 w-4 transform transition-transform" :class="{'rotate-180': openMercato}" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M19 9l-7 7-7-7" /></svg>
+                        <!-- TENDINA TRASFERIMENTI -->
+                        <button @click="openTrasferimenti = !openTrasferimenti" class="w-full text-left pl-3 pr-4 py-2 font-bold text-gray-600 uppercase flex justify-between items-center">
+                            TRASFERIMENTI
+                            <svg class="h-4 w-4 transform transition-transform" :class="{'rotate-180': openTrasferimenti}" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M19 9l-7 7-7-7" /></svg>
                         </button>
-                        <div v-show="openMercato" class="bg-gray-50 pl-4">
-                            <ResponsiveNavLink :href="route('market.auctions')">Aste e Scambi</ResponsiveNavLink>
-                            <ResponsiveNavLink :href="route('market.history')">Cronologia</ResponsiveNavLink>
+                        <div v-show="openTrasferimenti" class="bg-gray-50 pl-4">
+                            <ResponsiveNavLink v-for="item in trasferimentiLinks" :key="item.name" :href="route(item.name)" :active="route().current(item.name)">
+                                {{ item.label }}
+                            </ResponsiveNavLink>
                         </div>
                     </template>
 
@@ -129,23 +148,16 @@ const isAdmin = computed(() => hasLeague.value && leagues.value[0]?.admin_id ===
                     <!-- SEZIONE ADMIN (Solo se l'utente è Admin) -->
                     <div v-if="isAdmin" class="border-t border-red-100 mt-4 pt-4">
                         <div class="pl-3 pr-4 py-2 text-xs font-black text-red-500 uppercase">Gestione Lega</div>
-                        <ResponsiveNavLink :href="route('market.sessions')">Nuova Sessione</ResponsiveNavLink>
-                        <ResponsiveNavLink :href="route('admin.rosters')">Gestione Rose</ResponsiveNavLink>
-                        <ResponsiveNavLink :href="route('admin.credits')">Gestione Budget</ResponsiveNavLink>
-                        <ResponsiveNavLink :href="route('admin.finances')">Gestione Finanze</ResponsiveNavLink>
-                        <ResponsiveNavLink :href="route('admin.campionato.edit')" :active="route().current('admin.campionato.edit')">
-                        🏆 Gestione Campionato
-                    </ResponsiveNavLink>
-                        <ResponsiveNavLink :href="route('admin.calendar.edit')" :active="route().current('admin.calendar.edit')">
-                            Gestione Calendario
+                        <ResponsiveNavLink v-for="item in gestioneLinks" :key="item.name" :href="route(item.name)" :active="route().current(item.name)">
+                            {{ item.label }}
                         </ResponsiveNavLink>
                     </div>
 
                     <!-- SEZIONE UTENTE (Profilo ed Esci) -->
                     <div class="border-t border-gray-200 mt-4 pt-4 pb-1">
                         <div class="pl-3 pr-4 py-2 text-xs font-black text-gray-400 uppercase">{{ user.name }}</div>
-                        <ResponsiveNavLink :href="route('profile.edit')">Profilo</ResponsiveNavLink>
                         <ResponsiveNavLink :href="route('logout')" method="post" as="button">Esci</ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('profile.edit')">Profilo</ResponsiveNavLink>
                     </div>
                 </div>
             </div>
