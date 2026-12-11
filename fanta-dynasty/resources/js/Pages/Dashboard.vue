@@ -50,11 +50,13 @@ const formatNumber = (value) => value == null ? '—' : number.format(value);
                         </p>
                     </div>
                     <div v-if="fixtureBanner?.main" class="fixture-details">
-                        <p class="hero-label">Prossima partita</p>
+                        <p class="hero-label">{{ fixtureBanner.main.is_formula ? 'Prossimo turno' : 'Prossima partita' }}</p>
                         <span class="competition-label">{{ competitions[fixtureBanner.main.competition].name }}</span>
-                        <h2 class="fixture-teams">{{ matchLabel(fixtureBanner.main) }}</h2>
+                        <h2 class="fixture-teams">{{ fixtureBanner.main.is_formula ? 'Formula Uno' : matchLabel(fixtureBanner.main) }}</h2>
                         <p class="mt-2 text-sm text-indigo-100">
-                            {{ fixtureBanner.main.phase }} · {{ fixtureBanner.main.home_id === myData.id ? 'In casa' : 'In trasferta' }}
+                            {{ fixtureBanner.main.is_formula ? fixtureBanner.main.phase.replace('Formula Uno · ', '') : fixtureBanner.main.phase }}
+                            <template v-if="!fixtureBanner.main.is_formula"> · {{ fixtureBanner.main.home_id === myData.id ? 'In casa' : 'In trasferta' }}</template>
+                            <template v-if="fixtureBanner.main.is_formula"> · {{ fixtureBanner.main.series_round }}ª Serie A</template>
                             <template v-if="fixtureBanner.main.match_date"> · {{ dateLabel(fixtureBanner.main.match_date) }}</template>
                         </p>
                         <Link v-if="fixtureBanner.main.competition === 'campionato' && leaguePosition" :href="route('league.standings')" class="mt-3 inline-flex gap-2 text-sm font-bold text-lime-200 underline underline-offset-4">

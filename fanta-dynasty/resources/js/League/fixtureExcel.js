@@ -12,6 +12,13 @@ function scores(value, row) {
     return { home_score: Number(parts[1]), away_score: Number(parts[2]) };
 }
 
+function fantasy(value, row) {
+    if (!clean(value)) return null;
+    const points = Number(clean(value).replace(',', '.'));
+    if (!Number.isFinite(points) || points < 0) throw new Error(`Riga ${row}: fantapunteggio non valido.`);
+    return points;
+}
+
 function dateValue(value, row) {
     if (value == null || value === '') return null;
     if (value instanceof Date && !Number.isNaN(value.valueOf())) return value.toISOString().slice(0, 10);
@@ -56,6 +63,8 @@ function tabularMatches(rows, index, competition) {
             series_round: roundValue(val('giornata serie a'), line),
             match_date: dateValue(val('data'), line),
             ...scores(val('risultato'), line),
+            home_fantasy_score: fantasy(val('fantapunti casa'), line),
+            away_fantasy_score: fantasy(val('fantapunti trasferta'), line),
         });
     }
     return matches;
@@ -85,15 +94,43 @@ export function parseFixtureRows(rows, competition) {
             if (!round || (!clean(row[col]) && !clean(row[col + 3]))) continue;
             if (!clean(row[col]) || !clean(row[col + 3])) throw new Error(`Riga ${index + 1}: manca una squadra.`);
 
+            const result = scores(row[col + 4], index + 1);
             matches.push({
                 ...round,
                 phase: `Giornata ${round.round}`,
                 home: clean(row[col]),
                 away: clean(row[col + 3]),
-                ...scores(row[col + 4], index + 1),
+                ...result,
+                home_fantasy_score: result.home_score === null ? null : fantasy(row[col + 1], index + 1),
+                away_fantasy_score: result.away_score === null ? null : fantasy(row[col + 2], index + 1),
             });
         }
     }
 
     return matches;
+}
+
+export function parseFantasyScoreRows(rows) {
+    const first = rows.findIndex(row => row.some(value => clean(value)));
+    const columns = (rows[first] ?? []).map(header);
+    const day = columns.findIndex(value => ['giornata', 'giornata serie a', 'giornata di serie a'].includes(value));
+    const team = columns.indexOf('squadra');
+    const score = columns.findIndex(value => ['fantapunteggio', 'fantapunti'].includes(value));
+    if ([day, team, score].includes(-1)) {
+        throw new Error('Inserisci le intestazioni Giornata, Squadra e Fantapunteggio nel primo foglio.');
+    }
+
+    const entries = rows.slice(first + 1).flatMap((row, index) => {
+        if (!row.some(value => clean(value))) return [];
+        const line = first + index + 2;
+        const series_round = roundValue(row[day], line);
+        const name = clean(row[team]);
+        const fantasy_score = fantasy(row[score], line);
+        if (!series_round || series_round > 38 || !name || fantasy_score === null) {
+            throw new Error(`Riga ${line}: completa giornata (da 1 a 38), squadra e fantapunteggio.`);
+        }
+        return [{ series_round, team: name, fantasy_score }];
+    });
+    if (!entries.length) throw new Error('Il foglio non contiene fantapunteggi.');
+    return entries;
 }

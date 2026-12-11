@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\League;
 use App\Models\LeagueParticipant;
 use App\Models\User;
+use App\Services\FantasyCups;
 use App\Services\LeagueCalendar;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -81,14 +82,27 @@ class LeagueCalendarTest extends TestCase
         $this->actingAs($this->member)->get(route('admin.calendar.edit'))->assertForbidden();
     }
 
+    private function addTeams(int $number): array
+    {
+        $ids = LeagueParticipant::where('league_id', $this->league->id)->orderBy('id')->pluck('id')->all();
+        while (count($ids) < $number) {
+            $ids[] = LeagueParticipant::create([
+                'league_id' => $this->league->id, 'user_id' => User::factory()->create()->id,
+                'team_name' => 'Squadra '.count($ids), 'remaining_budget' => 100,
+            ])->id;
+        }
+
+        return $ids;
+    }
+
     public function test_cup_is_featured_when_its_round_matches_the_league_fixture(): void
     {
         $date = now('Europe/Rome')->addDays(3)->toDateString();
         $this->actingAs($this->admin)->postJson(route('admin.calendar.publish'), [
-            'competition' => 'campionato', 'matches' => [$this->fixture(['match_date' => $date])],
+            'competition' => 'campionato', 'matches' => [$this->fixture(['match_date' => $date, 'series_round' => 17])],
         ])->assertOk();
-        $this->postJson(route('admin.calendar.publish'), [
-            'competition' => 'champions', 'matches' => [$this->fixture(['phase' => 'Semifinale', 'round' => null])],
+        $this->postJson(route('admin.cups.settings'), [
+            'champions_teams' => $this->addTeams(5), 'europa_teams' => [],
         ])->assertOk();
 
         $fixtures = app(LeagueCalendar::class)->upcoming($this->league, $this->santos->id);
@@ -97,21 +111,71 @@ class LeagueCalendarTest extends TestCase
         $this->assertSame('campionato', $fixtures['league']['competition']);
     }
 
-    public function test_cup_standings_count_only_played_matches_in_each_group(): void
+    public function test_shared_scores_update_standings_and_split_the_italian_prize(): void
     {
-        $this->actingAs($this->admin)->postJson(route('admin.calendar.publish'), [
-            'competition' => 'europa',
-            'matches' => [
-                $this->fixture(['group_name' => 'Girone A', 'home_score' => 2, 'away_score' => 0]),
-                $this->fixture(['phase' => 'Giornata 16', 'group_name' => 'Girone A']),
-            ],
+        $ids = $this->addTeams(10);
+        $this->actingAs($this->admin)->postJson(route('admin.cups.settings'), [
+            'champions_teams' => array_slice($ids, 0, 5), 'europa_teams' => array_slice($ids, 5),
         ])->assertOk();
-        $calendar = app(LeagueCalendar::class);
-        $table = $calendar->cupTables($calendar->fixtures($this->league))['Girone A'];
 
-        $this->assertSame($this->santos->id, $table[0]['id']);
-        $this->assertSame(1, $table[0]['played']);
-        $this->assertSame(3, $table[0]['points']);
-        $this->assertSame(2, $table[0]['difference']);
+        $teams = LeagueParticipant::where('league_id', $this->league->id)->pluck('team_name', 'id');
+        $scores = [];
+        foreach ([17, 34] as $round) {
+            foreach ($ids as $index => $id) {
+                $scores[] = [
+                    'series_round' => $round,
+                    'team' => $id === $ids[1] ? 'S.C. CORINTHIANS 1910' : $teams[$id],
+                    'fantasy_score' => $index < 2 ? 80.5 : 80 - $index,
+                ];
+            }
+        }
+
+        $this->postJson(route('admin.cups.import-scores'), ['scores' => $scores])->assertOk();
+        $this->postJson(route('admin.cups.import-scores'), ['scores' => $scores])->assertOk();
+        $this->postJson(route('admin.cups.import-scores'), ['scores' => [...$scores, $scores[0]]])->assertUnprocessable();
+        $this->assertDatabaseCount('fantasy_round_scores', 20);
+
+        $cups = app(FantasyCups::class)->competitions($this->league);
+        $this->assertSame([10, 10, 9], array_slice(array_column($cups['champions']['days'][17]['rows'], 'points'), 0, 3));
+        $this->assertSame([10, 10, 8], array_slice(array_column($cups['coppa']['days'][34]['rows'], 'points'), 0, 3));
+        $this->assertSame([1700, 1700, 0], array_slice(array_column($cups['coppa']['days'][34]['rows'], 'prize_cents'), 0, 3));
+        $this->assertNull($cups['coppa']['winner']);
+        $this->assertSame('pending', $cups['coppa']['days'][35]['status']);
+
+        $this->actingAs($this->member)->postJson(route('admin.cups.import-scores'), ['scores' => $scores])->assertForbidden();
+    }
+
+    public function test_official_semifinal_results_set_finalists_and_keep_the_final_on_round_34(): void
+    {
+        $ids = $this->addTeams(5);
+        $this->actingAs($this->admin)->postJson(route('admin.cups.settings'), [
+            'champions_teams' => $ids, 'europa_teams' => [],
+        ])->assertOk();
+        foreach (range(17, 26) as $round) {
+            $scores = [];
+            foreach ($ids as $index => $id) {
+                $scores[] = ['id' => $id, 'fantasy_score' => 90 - $index];
+            }
+            $this->postJson(route('admin.cups.scores'), ['series_round' => $round, 'scores' => $scores])->assertOk();
+        }
+        $draw = [
+            'competition' => 'champions',
+            'semifinals' => [
+                ['first_id' => $ids[0], 'second_id' => $ids[2], 'winner' => $ids[2]],
+                ['first_id' => $ids[1], 'second_id' => $ids[3], 'winner' => $ids[1]],
+            ],
+        ];
+        $this->postJson(route('admin.cups.draw'), $draw)->assertOk();
+        $draw['final'] = [
+            'first_id' => $ids[2], 'second_id' => $ids[1], 'winner' => $ids[2],
+            'legs' => [34 => ['first_score' => 2, 'second_score' => 1]],
+        ];
+        $this->postJson(route('admin.cups.draw'), $draw)->assertOk();
+        $cup = app(FantasyCups::class)->competitions($this->league)['champions'];
+        $this->assertSame(array_slice($ids, 0, 4), $cup['playoffs']['qualified']);
+        $this->assertSame($ids[2], $cup['playoffs']['final']['winner']);
+        $final = app(LeagueCalendar::class)->fixtures($this->league)->firstWhere('phase', 'Finale');
+        $this->assertSame(34, $final['series_round']);
+        $this->assertTrue($final['played']);
     }
 }

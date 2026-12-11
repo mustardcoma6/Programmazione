@@ -9,10 +9,20 @@ export const dateLabel = date => new Intl.DateTimeFormat('it-IT', {
     dateStyle: 'long', timeZone: 'UTC',
 }).format(new Date(date + 'T00:00:00Z'));
 
-export const matchLabel = fixture => `${fixture.home} – ${fixture.away}`;
-export const scoreLabel = fixture => fixture.home_score == null
-    ? 'Da giocare'
-    : `${fixture.home_score}–${fixture.away_score}`;
+const pointsFormat = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 2 });
+
+export const matchLabel = fixture => fixture.is_formula ? fixture.home : `${fixture.home} – ${fixture.away}`;
+export const isPending = fixture => !(fixture.played ?? (fixture.home_score != null));
+export const scoreLabel = fixture => {
+    if (fixture.is_formula) {
+        return fixture.fantasy_score == null
+            ? 'Da giocare'
+            : `${pointsFormat.format(fixture.fantasy_score)} fantapunti`;
+    }
+    return fixture.home_score == null || fixture.away_score == null
+        ? 'Da giocare'
+        : `${pointsFormat.format(fixture.home_score)}–${pointsFormat.format(fixture.away_score)}`;
+};
 
 export function matchStyle(competition) {
     const { event, ink, accent } = competitions[competition];

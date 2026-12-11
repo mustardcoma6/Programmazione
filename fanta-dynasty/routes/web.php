@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\{ProfileController, LeagueController, PlayerController, MarketController, LineupController, TeamController};
 use App\Http\Controllers\LeagueCalendarController;
+use App\Http\Controllers\FantasyCupAdminController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -41,6 +42,11 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/admin/gestione-finanze', [LeagueController::class, 'manageFinances'])->name('admin.finances');
     Route::get('/admin/gestione-primavera', [LeagueController::class, 'managePrimavera'])->name('admin.primavera');
     Route::get('/admin/gestione-calendario', [LeagueCalendarController::class, 'edit'])->name('admin.calendar.edit');
+    Route::post('/admin/gestione-calendario/coppe', [FantasyCupAdminController::class, 'settings'])->name('admin.cups.settings');
+    Route::post('/admin/gestione-calendario/fantapunteggi', [FantasyCupAdminController::class, 'saveScores'])->name('admin.cups.scores');
+    Route::post('/admin/gestione-calendario/importa-fantapunteggi', [FantasyCupAdminController::class, 'importScores'])->name('admin.cups.import-scores');
+    Route::post('/admin/gestione-calendario/sorteggio', [FantasyCupAdminController::class, 'saveDraw'])->name('admin.cups.draw');
+
     Route::post('/admin/campionato/calendario/anteprima', [LeagueCalendarController::class, 'preview'])->name('admin.calendar.preview');
     Route::post('/admin/campionato/calendario', [LeagueCalendarController::class, 'publish'])->name('admin.calendar.publish');
     Route::get('/admin/campionato', [LeagueController::class, 'editCampionato'])->name('admin.campionato.edit');

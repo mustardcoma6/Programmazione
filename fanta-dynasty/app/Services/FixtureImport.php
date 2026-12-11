@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\FantasyRoundScore;
 use App\Models\League;
 use App\Models\LeagueFixture;
 use App\Models\LeagueParticipant;
@@ -9,7 +10,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class FixtureImport
@@ -17,7 +17,7 @@ class FixtureImport
     public function prepare(Request $request, League $league): array
     {
         $data = $request->validate([
-            'competition' => ['required', Rule::in(array_keys(LeagueFixture::COMPETITIONS))],
+            'competition' => ['required', 'in:campionato'],
             'matches' => ['required', 'array', 'min:1', 'max:1500'],
             'matches.*.home' => ['required', 'string', 'max:120'],
             'matches.*.away' => ['required', 'string', 'max:120'],
@@ -28,6 +28,8 @@ class FixtureImport
             'matches.*.match_date' => ['nullable', 'date_format:Y-m-d'],
             'matches.*.home_score' => ['nullable', 'required_with:matches.*.away_score', 'integer', 'between:0,999'],
             'matches.*.away_score' => ['nullable', 'required_with:matches.*.home_score', 'integer', 'between:0,999'],
+            'matches.*.home_fantasy_score' => ['nullable', 'numeric', 'between:0,999.99', 'decimal:0,2'],
+            'matches.*.away_fantasy_score' => ['nullable', 'numeric', 'between:0,999.99', 'decimal:0,2'],
         ]);
 
         $teams = LeagueParticipant::where('league_id', $league->id)->get(['id', 'team_name'])
@@ -79,11 +81,26 @@ class FixtureImport
                 ]);
                 $updates = Arr::only($match, ['round', 'series_round', 'match_date', 'home_score', 'away_score']);
                 $fixture->fill(array_filter($updates, fn ($value) => $value !== null))->save();
+
+                if (($match['series_round'] ?? 0) >= 1 && $match['series_round'] <= 38) {
+                    foreach (['home', 'away'] as $side) {
+                        $values = array_filter([
+                            'fantasy_score' => $match[$side.'_fantasy_score'] ?? null,
+                        ], fn ($value) => $value !== null);
+                        if ($values) {
+                            FantasyRoundScore::updateOrCreate([
+                                'league_id' => $league->id,
+                                'series_round' => $match['series_round'],
+                                'participant_id' => $match[$side.'_id'],
+                            ], $values);
+                        }
+                    }
+                }
             }
         }, 3);
     }
 
-    private function teamKey(string $name): string
+    public function teamKey(string $name): string
     {
         $name = preg_replace('/[^a-z0-9 ]/', '', Str::lower(Str::ascii($name)));
         $name = Str::squish($name);
@@ -94,6 +111,7 @@ class FixtureImport
             'sc corinthians 1910', 'corinthians 1910' => 'corinthians',
             'sao paulo fc' => 'sao paulo',
             'vasco da gama' => 'vasco de gama',
+            'cruzieiro ec' => 'cruzeiro ec',
             default => $name,
         };
     }

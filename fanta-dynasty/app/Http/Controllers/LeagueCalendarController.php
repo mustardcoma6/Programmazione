@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\FantasyCupSetting;
+use App\Models\FantasyRoundScore;
 use App\Models\League;
+use App\Models\LeagueParticipant;
 use App\Models\LeagueFixture;
+use App\Services\FantasyCups;
 use App\Services\FixtureImport;
 use App\Services\LeagueCalendar;
 use Illuminate\Http\JsonResponse;
@@ -26,33 +30,30 @@ class LeagueCalendarController extends Controller
         ]);
     }
 
-    public function standings(Request $request, LeagueCalendar $calendar): Response
+    public function standings(Request $request, LeagueCalendar $calendar, FantasyCups $cups): Response
     {
         $league = $this->league($request);
         $teams = $calendar->participants($league);
-        $fixtures = $calendar->fixtures($league)->groupBy('competition');
 
         return Inertia::render('Lega/Classifica', [
             'leagues' => [$league],
             'myTeamId' => $teams->firstWhere('user_id', $request->user()->id)?->id,
             'leagueTable' => $teams,
-            'cupTables' => [
-                'champions' => $calendar->cupTables($fixtures->get('champions', collect())),
-                'europa' => $calendar->cupTables($fixtures->get('europa', collect())),
-            ],
-            'knockouts' => [
-                'champions' => $fixtures->get('champions', collect())->reject(fn ($match) => $calendar->isPoolMatch($match))->values(),
-                'europa' => $fixtures->get('europa', collect())->reject(fn ($match) => $calendar->isPoolMatch($match))->values(),
-                'coppa' => $fixtures->get('coppa', collect()),
-            ],
+            'cups' => $cups->competitions($league),
         ]);
     }
 
-    public function edit(Request $request): Response
+    public function edit(Request $request, FantasyCups $cups): Response
     {
         $league = $this->adminLeague($request);
 
-        return Inertia::render('Admin/CalendarManage', ['leagues' => [$league]]);
+        return Inertia::render('Admin/CalendarManage', [
+            'leagues' => [$league],
+            'teams' => LeagueParticipant::where('league_id', $league->id)->orderBy('team_name')->get(['id', 'team_name']),
+            'cupSettings' => FantasyCupSetting::where('league_id', $league->id)->first(),
+            'cups' => $cups->competitions($league),
+            'scores' => FantasyRoundScore::where('league_id', $league->id)->get(['participant_id', 'series_round', 'fantasy_score']),
+        ]);
     }
 
     public function preview(Request $request, FixtureImport $import): JsonResponse

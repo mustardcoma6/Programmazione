@@ -2,7 +2,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head } from '@inertiajs/vue3';
 import { computed, nextTick, ref, watch } from 'vue';
-import { competitions, dateLabel, matchLabel, matchStyle, scoreLabel } from '@/League/fixtures';
+import { competitions, dateLabel, isPending, matchLabel, matchStyle, scoreLabel } from '@/League/fixtures';
 
 const props = defineProps({
     teams: { type: Array, default: () => [] },
@@ -23,7 +23,7 @@ const today = new Intl.DateTimeFormat('sv-SE', {
 const filtered = computed(() => props.fixtures.filter(match =>
     (match.home_id === team.value || match.away_id === team.value)
     && (!competition.value || match.competition === competition.value)
-    && (status.value === 'all' || (status.value === 'played' ? match.home_score != null : match.home_score == null))
+    && (status.value === 'all' || (status.value === 'played' ? !isPending(match) : isPending(match)))
 ));
 
 const groups = computed(() => {
@@ -58,7 +58,6 @@ const groups = computed(() => {
     };
 });
 
-const isPending = match => match.home_score == null && match.away_score == null;
 const nextRound = computed(() => groups.value.rounds.find(group =>
     group.matches.some(match => isPending(match) && (!match.match_date || match.match_date >= today))
 ) ?? groups.value.rounds.find(group => group.matches.some(isPending)));
@@ -171,7 +170,7 @@ async function showMatch(match) {
                                             <span class="block text-xs font-normal text-slate-600">{{ match.phase }}</span>
                                         </button>
                                     </td>
-                                    <td class="p-3">{{ match.home_id === team ? 'Casa' : 'Trasferta' }}</td>
+                                    <td class="p-3">{{ match.is_formula ? '—' : (match.home_id === team ? 'Casa' : 'Trasferta') }}</td>
                                     <td class="whitespace-nowrap p-3">{{ scoreLabel(match) }}</td>
                                 </tr>
                             </tbody>
@@ -186,7 +185,7 @@ async function showMatch(match) {
                     <p class="text-sm font-bold text-indigo-700">{{ competitions[selectedMatch.competition].name }}</p>
                     <h2 id="fixture-title" class="mt-2 text-xl font-extrabold">{{ matchLabel(selectedMatch) }}</h2>
                     <p class="mt-2 text-sm text-slate-600">
-                        {{ selectedMatch.phase }} · {{ selectedMatch.home_id === team ? 'In casa' : 'In trasferta' }} · {{ scoreLabel(selectedMatch) }}
+                        {{ selectedMatch.phase }}<template v-if="!selectedMatch.is_formula"> · {{ selectedMatch.home_id === team ? 'In casa' : 'In trasferta' }}</template> · {{ scoreLabel(selectedMatch) }}
                     </p>
                     <p v-if="selectedMatch.match_date" class="mt-2 text-sm text-slate-600">{{ dateLabel(selectedMatch.match_date) }}</p>
                 </template>

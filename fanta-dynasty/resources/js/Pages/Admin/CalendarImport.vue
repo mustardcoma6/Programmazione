@@ -1,9 +1,10 @@
 <script setup>
 import { computed, ref } from 'vue';
+import { router } from '@inertiajs/vue3';
 import axios from 'axios';
 import { readSheet } from 'read-excel-file/browser';
 import { parseFixtureRows } from '@/League/fixtureExcel';
-import { competitions, matchStyle, scoreLabel } from '@/League/fixtures';
+import { scoreLabel } from '@/League/fixtures';
 
 const competition = ref('campionato');
 const file = ref(null);
@@ -73,8 +74,9 @@ async function publish() {
                 ...match, match_date: dates.value[keyFor(match)] || match.match_date || null,
             })),
         });
-        message.value = `Partite pubblicate in ${competitions[competition.value].name}: ${data.count}.`;
+        message.value = `Partite pubblicate in Campionato: ${data.count}.`;
         preview.value = [];
+        router.reload({ only: ['cups', 'scores'] });
     } catch (failure) {
         error.value = explain(failure);
     } finally {
@@ -87,25 +89,18 @@ async function publish() {
     <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7" aria-labelledby="calendar-import-title">
         <h2 id="calendar-import-title" class="text-xl font-extrabold text-slate-900">Importa calendario da Excel</h2>
         <fieldset :disabled="busy" class="mt-4">
-            <legend class="mb-2 text-sm font-bold text-slate-700">Calendario di destinazione</legend>
-            <div class="grid grid-cols-2 gap-2 md:grid-cols-4">
-                <label v-for="(item, key) in competitions" :key="key" class="choice flex items-center gap-2 rounded-lg border p-3 text-sm font-bold" :style="matchStyle(key)">
-                    <input v-model="competition" type="radio" name="competition" :value="key" @change="resetPreview">
-                    {{ item.name }}
-                </label>
-            </div>
             <label class="mt-4 block text-sm font-bold text-slate-700" for="fixture-file">File Excel (.xlsx)</label>
             <div class="mt-2 flex flex-wrap items-center gap-3">
                 <input id="fixture-file" type="file" accept=".xlsx" class="max-w-full text-sm" @change="changeFile">
                 <button type="button" class="rounded-lg bg-indigo-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-50" :disabled="!file || busy" @click="inspectFile">Controlla file</button>
             </div>
         </fieldset>
-        <p class="mt-3 text-sm text-slate-600">Per le coppe usa le colonne Casa, Trasferta e Giornata o Fase. Puoi aggiungere Data, Giornata Serie A, Girone e Risultato. Si legge il primo foglio.</p>
+        <p class="mt-3 text-sm text-slate-600">Carica l’Excel del campionato. I fantapunteggi delle partite con risultato e riferimento alla Serie A alimentano anche le coppe. Si legge il primo foglio.</p>
         <p v-if="busy" role="status" class="mt-3 text-sm text-slate-700">Elaborazione in corso…</p>
         <p v-if="error" role="alert" class="mt-3 rounded-lg bg-rose-50 p-3 text-sm text-rose-900">{{ error }}</p>
         <p v-if="message" role="status" class="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">{{ message }}</p>
         <div v-if="preview.length" class="mt-5 border-t border-slate-200 pt-5">
-            <h3 class="font-extrabold text-slate-900">{{ competitions[competition].name }} · {{ preview.length }} partite · {{ countTeams }} squadre</h3>
+            <h3 class="font-extrabold text-slate-900">Campionato · {{ preview.length }} partite · {{ countTeams }} squadre</h3>
             <details class="my-4 rounded-lg bg-slate-50 p-3">
                 <summary class="cursor-pointer text-sm font-bold">Assegna le date alle giornate o alle fasi</summary>
                 <p class="my-2 text-sm text-slate-600">I campi vuoti mantengono le date lette dall’Excel o già salvate.</p>
@@ -126,12 +121,7 @@ async function publish() {
                     </tbody>
                 </table>
             </div>
-            <button type="button" class="mt-4 rounded-lg bg-indigo-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-50" :disabled="busy" @click="publish">Pubblica in {{ competitions[competition].name }}</button>
+            <button type="button" class="mt-4 rounded-lg bg-indigo-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-50" :disabled="busy" @click="publish">Pubblica in Campionato</button>
         </div>
     </section>
 </template>
-
-<style scoped>
-.choice:has(input:checked) { background:var(--event-bg);border-color:var(--event-accent);color:var(--event-ink); }
-.choice input { color:var(--event-accent); }
-</style>
