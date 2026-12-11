@@ -2,7 +2,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
-import { competitions, matchStyle } from '@/League/fixtures';
+import { competitions } from '@/League/fixtures';
 
 const props = defineProps({ myTeamId: Number, leagueTable: Array, cups: Object });
 const competition = ref('campionato');
@@ -34,7 +34,10 @@ const format = value => value == null ? '—' : number.format(value);
                 </label>
             </div>
             <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
-                <h2 class="competition-title px-5 py-4 text-lg font-extrabold" :style="matchStyle(competition)">{{ competitions[competition].name }}</h2>
+                <div class="competition-banner">
+                    <img :src="`/images/competitions/${competition}.webp`" alt="">
+                    <h2 class="text-xl font-extrabold tracking-tight sm:text-3xl">{{ competitions[competition].name }}</h2>
+                </div>
                 <div v-if="isLeague" class="overflow-auto">
                     <table class="w-full text-left text-sm">
                         <thead class="bg-slate-100"><tr><th class="p-3">Pos.</th><th class="p-3">Squadra</th><th class="p-3 text-right">Giocate</th><th class="p-3 text-right">Punti</th><th class="p-3 text-right">Totale</th></tr></thead>
@@ -112,5 +115,35 @@ const format = value => value == null ? '—' : number.format(value);
 </template>
 
 <style scoped>
-.competition-title { background:var(--event-bg);color:var(--event-ink); }
+.competition-banner {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+    min-height: clamp(6.5rem, 15vw, 10.5rem);
+    padding: clamp(1rem, 3vw, 1.75rem);
+    background: #101b39;
+    color: #fff;
+}
+
+.competition-banner img, .competition-banner::after {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.competition-banner img {
+    z-index: -2;
+    object-fit: cover;
+    object-position: center;
+}
+
+.competition-banner::after {
+    content: '';
+    z-index: -1;
+    background:
+        linear-gradient(0deg, #0b142bd6 0%, transparent 58%),
+        linear-gradient(90deg, #0b142bde 0%, #0b142b70 58%, #0b142b25 100%);
+}
 </style>
