@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="trophy-gold" x2="1" y2="0"><stop stop-color="#976017"/><stop offset=".35" stop-color="#ffe394"/><stop offset=".72" stop-color="#d89a32"/><stop offset="1" stop-color="#f8c662"/></linearGradient>
+<linearGradient id="trophy-silver" x2="1" y2="0"><stop stop-color="#7186a8"/><stop offset=".32" stop-color="#f8fbff"/><stop offset=".66" stop-color="#b9c9e6"/><stop offset="1" stop-color="#8a9dbd"/></linearGradient>
+<linearGradient id="trophy-bronze" x2="1" y2="0"><stop stop-color="#894729"/><stop offset=".35" stop-color="#ffce91"/><stop offset=".67" stop-color="#b9703c"/><stop offset="1" stop-color="#eaa263"/></linearGradient>
+<symbol id="cup-campionato" viewBox="0 0 64 72">
+<path d="M15 17H7v6c0 11 5 16 15 16m27-22h8v6c0 11-5 16-15 16" fill="none" stroke="#e9b653" stroke-width="4" stroke-linecap="round"/>
+<path d="M13 11h38l-3 17c-2 12-10 18-16 18S18 40 16 28zM28 43h8v13h-8zM21 57h22l4 8H17z" fill="url(#trophy-gold)"/>
+<path d="M16 12h32m-28 5 2 10c1 6 3 10 5 12" fill="none" stroke="#fff0b7" stroke-width="1.5" opacity=".8"/>
+<path d="M17 65h30v4H17z" fill="#795015"/>
+</symbol>
+<symbol id="cup-coppa" viewBox="0 0 64 72">
+<path d="M14 13Q10 35 21 47l8 6v6h6v-6l8-6q11-12 7-34Q32 19 14 13" fill="url(#trophy-gold)"/>
+<path d="M18 16q9 5 14 7l-4 25q-12-9-10-32" fill="#b64661"/>
+<path d="M44 16q-7 5-12 7l4 25q11-8 8-32" fill="#ffd68a"/>
+<path d="M23 58h18l3 7H20z" fill="url(#trophy-gold)"/>
+<path d="M20 65h24v4H20z" fill="#8b4e24"/>
+</symbol>
+<symbol id="cup-champions" viewBox="0 0 64 72">
+<path d="M19 11C7-1 0 14 6 25c4 9 10 12 16 13M45 11C57-1 64 14 58 25c-4 9-10 12-16 13" fill="none" stroke="#d8e5fd" stroke-width="4" stroke-linecap="round"/>
+<path d="M15 10h34c-3 10-1 25-6 34-3 5-7 7-8 12v4h8l4 6H17l4-6h8v-4c-1-5-5-7-8-12-5-9-3-24-6-34" fill="url(#trophy-silver)"/>
+<path d="M18 11h28m-24 6c1 13 0 22 6 31" fill="none" stroke="#fff" stroke-width="1.5" opacity=".72"/>
+<path d="M17 66h30v3H17z" fill="#63799d"/>
+</symbol>
+<symbol id="cup-europa" viewBox="0 0 64 72">
+<path d="m14 11 18-7 18 7-8 30-7 15v7h-6v-7l-7-15z" fill="url(#trophy-bronze)"/>
+<path d="M14 11l18 13 18-13-8 30-7 15-3-19-3 19-7-15z" fill="#be7446" opacity=".72"/>
+<path d="m14 11 18 13 18-13M32 6v18l-3 32m3-32 3 32" fill="none" stroke="#ffd19e" stroke-width="1.2"/>
+<path d="M24 61h16l4 5H20z" fill="#f3a965"/><path d="M20 66h24v3H20z" fill="#884924"/>
+</symbol>
+</defs>
+</svg>

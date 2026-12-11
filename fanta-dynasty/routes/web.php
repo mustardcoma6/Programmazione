@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\{ProfileController, LeagueController, PlayerController, MarketController, LineupController, TeamController};
 use App\Http\Controllers\LeagueCalendarController;
+use App\Http\Controllers\LeagueTrophyController;
 use App\Http\Controllers\HistoricalRankingController;
 use App\Http\Controllers\FantasyCupAdminController;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +19,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/teams', [TeamController::class, 'index'])->name('teams.index');
     Route::get('/societa/formazione', function() { return redirect()->route('lineup.index'); })->name('roster.lineup');
     Route::get('/societa/finanze', [MarketController::class, 'financesPage'])->name('roster.finances');
+    Route::get('/societa/sala-trofei', [LeagueTrophyController::class, 'show'])->name('societa.trophies');
     Route::get('/societa/primavera', [MarketController::class, 'primaveraPage'])->name('roster.primavera');
 
     // LEGA
@@ -25,7 +27,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/lega/classifica', [LeagueCalendarController::class, 'standings'])->name('league.standings');
     Route::get('/societa-anagrafe', [LeagueController::class, 'societaIndex'])->name('societa.index');
     Route::get('/lega/ranking', [HistoricalRankingController::class, 'index'])->name('league.ranking');
-    Route::get('/lega/sala-trofei', function() { return redirect()->route('societa.index'); })->name('league.trophies');
+    Route::get('/lega/sala-trofei', function() { return redirect()->route('societa.trophies'); })->name('league.trophies');
     Route::get('/players', [PlayerController::class, 'index'])->name('players.index');
     Route::get('/storia', function() { return Inertia::render('History/Index'); })->name('history.index');
 
@@ -37,6 +39,11 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/market/close-all', [MarketController::class, 'closeMarketNow'])->name('market.close-all');
 
     // GESTIONE ADMIN
+    Route::get('/admin/gestione-trofei', [LeagueTrophyController::class, 'edit'])->name('admin.trophies.edit');
+    Route::patch('/admin/gestione-trofei/stagione', [LeagueTrophyController::class, 'season'])->name('admin.trophies.season');
+    Route::post('/admin/gestione-trofei/pubblica', [LeagueTrophyController::class, 'publish'])->name('admin.trophies.publish');
+    Route::post('/admin/gestione-trofei/storico', [LeagueTrophyController::class, 'store'])->name('admin.trophies.store');
+    Route::patch('/admin/gestione-trofei/{trophy}', [LeagueTrophyController::class, 'correct'])->whereNumber('trophy')->name('admin.trophies.correct');
     Route::get('/admin/gestione-ranking', [HistoricalRankingController::class, 'edit'])->name('admin.rankings.edit');
     Route::patch('/admin/gestione-ranking', [HistoricalRankingController::class, 'update'])->name('admin.rankings.update');
     Route::get('/admin/gestione-rose', [LeagueController::class, 'manageRosters'])->name('admin.rosters');

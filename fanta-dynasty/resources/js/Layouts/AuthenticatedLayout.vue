@@ -20,6 +20,7 @@ const societaLinks = [
     { name: 'roster.finances', label: 'Finanze' },
     { name: 'roster.index', label: 'La mia rosa' },
     { name: 'roster.primavera', label: 'Primavera' },
+    { name: 'societa.trophies', label: 'Sala trofei' },
 ];
 
 const legaLinks = [
@@ -27,7 +28,6 @@ const legaLinks = [
     { name: 'league.standings', label: 'Classifica' },
     { name: 'league.ranking', label: 'Ranking' },
     { name: 'teams.index', label: 'Rose Avversarie' },
-    { name: 'league.trophies', label: 'Sala Trofei' },
     { name: 'players.index', label: 'Svincolati' },
 ];
 
@@ -47,6 +47,7 @@ const gestioneLinks = [
     { name: 'admin.primavera', label: 'Gestione Primavera' },
     { name: 'admin.rankings.edit', label: 'Gestione Ranking' },
     { name: 'admin.rosters', label: 'Gestione Rose' },
+    { name: 'admin.trophies.edit', label: 'Gestione Trofei' },
 ];
 </script>
 
