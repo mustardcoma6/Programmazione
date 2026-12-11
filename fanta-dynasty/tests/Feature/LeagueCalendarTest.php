@@ -99,7 +99,7 @@ class LeagueCalendarTest extends TestCase
     {
         $date = now('Europe/Rome')->addDays(3)->toDateString();
         $this->actingAs($this->admin)->postJson(route('admin.calendar.publish'), [
-            'competition' => 'campionato', 'matches' => [$this->fixture(['match_date' => $date, 'series_round' => 17])],
+            'competition' => 'campionato', 'matches' => [$this->fixture(['match_date' => $date, 'series_round' => 16])],
         ])->assertOk();
         $this->postJson(route('admin.cups.settings'), [
             'champions_teams' => $this->addTeams(5), 'europa_teams' => [],
@@ -107,6 +107,8 @@ class LeagueCalendarTest extends TestCase
 
         $fixtures = app(LeagueCalendar::class)->upcoming($this->league, $this->santos->id);
         $this->assertSame('champions', $fixtures['main']['competition']);
+        $this->assertSame('Formula Uno · Giornata 1', $fixtures['main']['phase']);
+        $this->assertSame(16, $fixtures['main']['series_round']);
         $this->assertSame($date, $fixtures['main']['match_date']);
         $this->assertSame('campionato', $fixtures['league']['competition']);
     }
@@ -120,7 +122,7 @@ class LeagueCalendarTest extends TestCase
 
         $teams = LeagueParticipant::where('league_id', $this->league->id)->pluck('team_name', 'id');
         $scores = [];
-        foreach ([17, 34] as $round) {
+        foreach ([16, 34] as $round) {
             foreach ($ids as $index => $id) {
                 $scores[] = [
                     'series_round' => $round,
@@ -136,7 +138,9 @@ class LeagueCalendarTest extends TestCase
         $this->assertDatabaseCount('fantasy_round_scores', 20);
 
         $cups = app(FantasyCups::class)->competitions($this->league);
-        $this->assertSame([10, 10, 9], array_slice(array_column($cups['champions']['days'][17]['rows'], 'points'), 0, 3));
+        $this->assertSame(range(16, 25), array_keys($cups['champions']['days']));
+        $this->assertSame(range(16, 25), array_keys($cups['europa']['days']));
+        $this->assertSame([10, 10, 9], array_slice(array_column($cups['champions']['days'][16]['rows'], 'points'), 0, 3));
         $this->assertSame([10, 10, 8], array_slice(array_column($cups['coppa']['days'][34]['rows'], 'points'), 0, 3));
         $this->assertSame([1700, 1700, 0], array_slice(array_column($cups['coppa']['days'][34]['rows'], 'prize_cents'), 0, 3));
         $this->assertNull($cups['coppa']['winner']);
@@ -151,7 +155,7 @@ class LeagueCalendarTest extends TestCase
         $this->actingAs($this->admin)->postJson(route('admin.cups.settings'), [
             'champions_teams' => $ids, 'europa_teams' => [],
         ])->assertOk();
-        foreach (range(17, 26) as $round) {
+        foreach (range(16, 25) as $round) {
             $scores = [];
             foreach ($ids as $index => $id) {
                 $scores[] = ['id' => $id, 'fantasy_score' => 90 - $index];

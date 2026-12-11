@@ -11,8 +11,14 @@ const europe = ['champions', 'europa'];
 const config = reactive(Object.fromEntries(europe.map(name => [
     name + '_teams', props.cupSettings?.[name + '_teams']?.map(Number) ?? [],
 ])));
-const round = ref(17);
-const rounds = [...Array.from({ length: 10 }, (_, index) => 17 + index), 30, 31, 34, 35, 36, 37, 38];
+const rounds = computed(() => {
+    const european = props.cups.champions;
+    const playoffRounds = [...european.playoffs.semifinals, european.playoffs.final]
+        .flatMap(tie => tie.legs.map(leg => leg.series_round));
+    return [...new Set([...Object.keys(european.days).map(Number), ...playoffRounds, ...Object.keys(props.cups.coppa.days).map(Number)])]
+        .sort((a, b) => a - b);
+});
+const round = ref(rounds.value[0]);
 const drafts = ref([]);
 const file = ref(null);
 const preview = ref([]);
