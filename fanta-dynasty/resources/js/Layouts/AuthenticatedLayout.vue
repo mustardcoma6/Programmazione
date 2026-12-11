@@ -23,7 +23,6 @@ const societaLinks = [
 ];
 
 const legaLinks = [
-    { name: 'societa.index', label: 'Anagrafe' },
     { name: 'league.calendar', label: 'Calendario' },
     { name: 'league.standings', label: 'Classifica' },
     { name: 'league.ranking', label: 'Ranking' },
@@ -38,6 +37,7 @@ const trasferimentiLinks = [
 ];
 
 const gestioneLinks = [
+    { name: 'societa.index', label: 'Anagrafe' },
     { name: 'market.sessions', label: 'Calciomercato' },
     { name: 'admin.credits', label: 'Gestione Budget' },
     { name: 'admin.calendar.edit', label: 'Gestione Calendario' },
