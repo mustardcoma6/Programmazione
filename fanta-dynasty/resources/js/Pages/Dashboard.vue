@@ -11,6 +11,8 @@ defineProps({
     leaguePosition: Number,
 });
 
+const cupCompetitions = ['champions', 'europa', 'coppa'];
+
 const currency = new Intl.NumberFormat('it-IT', {
     style: 'currency',
     currency: 'EUR',
@@ -27,7 +29,10 @@ const fixtureRound = (fixture) => fixture.is_formula ? fixture.phase.split(' · 
 
 <template>
     <Head title="Dashboard" />
-    <AuthenticatedLayout>
+    <AuthenticatedLayout
+        :class="{ 'dashboard-cup': cupCompetitions.includes(fixtureBanner?.main?.competition) }"
+        :data-home-competition="fixtureBanner?.main?.competition"
+    >
         <main class="dashboard">
             <template v-if="myData">
                 <section class="hero" :class="{ 'hero-fixture': fixtureBanner?.main }" aria-labelledby="team-name">
@@ -481,5 +486,90 @@ const fixtureRound = (fixture) => fixture.is_formula ? fixture.phase.split(' · 
     .title-card h3 { font-size:.8rem; }
     .title-card p { font-size:1rem; line-height:1.35; }
     .title-card .probability-bar { margin-top:5px; height:5px; }
+}
+
+.dashboard-cup[data-home-competition="champions"] {
+    --home-light: #17345e;
+    --home-dark: #07152d;
+    --home-surface: #dce7f8;
+    --home-border: #b8cdea;
+    --home-ink: #11274b;
+    --home-accent: #a9c8ff;
+}
+
+.dashboard-cup[data-home-competition="europa"] {
+    --home-light: #a04720;
+    --home-dark: #391a12;
+    --home-surface: #f9e3ce;
+    --home-border: #efc29c;
+    --home-ink: #4b2519;
+    --home-accent: #ffcb9c;
+}
+
+.dashboard-cup[data-home-competition="coppa"] {
+    --home-light: #74273e;
+    --home-dark: #2d101f;
+    --home-surface: #f4dce2;
+    --home-border: #e7b5c3;
+    --home-ink: #502138;
+    --home-accent: #ffc0d0;
+}
+
+.dashboard-cup {
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(145deg, var(--home-light), var(--home-dark) 92%);
+}
+
+.dashboard-cup::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: url('/images/football-pitches.webp') repeat center top / 624px 424px;
+    filter: invert(1) brightness(2.5);
+    mix-blend-mode: screen;
+    opacity: .65;
+}
+
+.dashboard-cup .section-title { color: #fff; }
+
+.dashboard-cup .metric,
+.dashboard-cup .player-card,
+.dashboard-cup .talent-card {
+    border-color: var(--home-border);
+    color: var(--home-ink);
+}
+
+.dashboard-cup .player-card,
+.dashboard-cup .talent-card {
+    background-color: var(--home-surface);
+    border-left-color: var(--home-light);
+}
+
+.dashboard-cup .metric dt,
+.dashboard-cup .player-card h3,
+.dashboard-cup .talent-card h3 { color: var(--home-ink); }
+
+.dashboard-cup .title-card {
+    background-color: var(--home-dark);
+    border-color: var(--home-light);
+}
+.dashboard-cup .title-card .probability-bar span { background: var(--home-accent); }
+
+@media (min-width: 641px) {
+    .dashboard-cup .metric { background-color: var(--home-surface); }
+}
+
+@media (max-width: 640px) {
+    .dashboard-cup .resources,
+    .dashboard-cup .hero-fixture .fixture-details {
+        background-color: var(--home-surface);
+        color: var(--home-ink);
+    }
+
+    .dashboard-cup .resources { border-color: var(--home-border); }
+    .dashboard-cup .metric:nth-child(n + 3) { background-color: var(--home-border); }
 }
 </style>
