@@ -24,7 +24,6 @@ class LeagueCalendarController extends Controller
 
         return Inertia::render('Lega/Calendario', [
             'leagues' => [$league],
-            'teams' => $teams->map(fn ($team) => $team->only('id', 'team_name'))->values(),
             'myTeamId' => $teams->firstWhere('user_id', $request->user()->id)?->id,
             'fixtures' => $calendar->fixtures($league),
         ]);
