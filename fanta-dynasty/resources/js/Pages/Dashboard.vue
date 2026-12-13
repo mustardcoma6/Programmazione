@@ -1,9 +1,10 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import { competitions, dateLabel, matchLabel } from '@/League/fixtures';
 
-defineProps({
+const props = defineProps({
     leagues: { type: Array, default: () => [] },
     myData: Object,
     stats: Object,
@@ -12,6 +13,12 @@ defineProps({
 });
 
 const cupCompetitions = ['champions', 'europa', 'coppa'];
+const heroLabel = computed(() => {
+    const competition = props.fixtureBanner?.main?.competition;
+    return cupCompetitions.includes(competition)
+        ? competitions[competition].name
+        : props.leagues[0]?.name;
+});
 
 const currency = new Intl.NumberFormat('it-IT', {
     style: 'currency',
@@ -41,7 +48,7 @@ const fixtureRound = (fixture) => fixture.is_formula ? fixture.phase.split(' · 
                     </div>
                     <div v-else class="pitch" aria-hidden="true"></div>
                     <div class="min-w-0 hero-team">
-                        <p v-if="leagues[0]?.name" class="hero-label">{{ leagues[0].name }}</p>
+                        <p v-if="heroLabel" class="hero-label">{{ heroLabel }}</p>
                         <h1 id="team-name" class="team-name">{{ myData.team_name }}</h1>
                         <div class="desktop-league-details">
                             <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
