@@ -19,16 +19,45 @@ const submitSingle = () => singleForm.post(route('admin.players.store'), { onSuc
 
 const bulkText = ref('');
 const bulkForm = useForm({ players_list: [] });
+const bulkError = ref('');
+const bulkSummary = ref('');
 const processBulkImport = () => {
-    const lines = bulkText.value.split('\n');
+    bulkError.value = '';
+    bulkSummary.value = '';
+    bulkForm.clearErrors();
     const results = [];
-    lines.forEach(line => {
-        let parts = line.split('\t'); if (parts.length < 4) parts = line.split(';'); if (parts.length < 4) parts = line.split(',');
-        if (parts.length >= 4) results.push({ name: parts[0].trim(), role: parts[1].trim(), team: parts[2].trim(), quotation: parts[3].trim().replace(/[^0-9]/g, '') });
-    });
-    if (results.length === 0) return alert("Formato Errato!");
+    for (const [index, rawLine] of bulkText.value.split(/\r?\n/).entries()) {
+        const line = rawLine.trim();
+        if (!line) continue;
+
+        const separator = ['\t', ';', '|', ','].find(value => line.includes(value));
+        const parts = (separator ? line.split(separator) : line.split(/ {2,}/)).map(value => value.trim());
+        const [name, rawRole, team, quotation] = parts;
+        const role = rawRole?.toUpperCase();
+        if (!results.length && name.toLowerCase() === 'nome' && role === 'RUOLO') continue;
+
+        if (parts.length !== 4 || !name || !['P', 'D', 'C', 'A'].includes(role) || !team || !/^\d+$/.test(quotation)) {
+            bulkError.value = 'Riga ' + (index + 1) + ': inserisci nome, ruolo (P/D/C/A), squadra e quotazione intera.';
+            return;
+        }
+
+        results.push({ name, role, team, quotation });
+    }
+
+    if (!results.length) {
+        bulkError.value = 'Incolla almeno una riga di giocatori.';
+        return;
+    }
+
     bulkForm.players_list = results;
-    bulkForm.post(route('admin.players.bulk-import'), { preserveScroll: true, onSuccess: () => { bulkText.value = ''; alert("Sincronizzato!"); } });
+    bulkForm.post(route('admin.players.bulk-import'), {
+        preserveScroll: true,
+        onSuccess: page => {
+            bulkText.value = '';
+            bulkSummary.value = page.props.flash.message;
+        },
+        onError: errors => { bulkError.value = Object.values(errors)[0]; },
+    });
 };
 
 const deletePlayer = (p) => {
@@ -66,10 +95,12 @@ const filteredPlayers = computed(() => (props.players || []).filter(p => p.name.
 
                 <!-- BOX EXCEL -->
                 <div class="bg-white p-6 shadow-xl rounded-2xl border-t-4 border-green-600 h-fit">
-                    <h3 class="font-black text-xs uppercase mb-2 text-green-600 tracking-widest">Importatore Excel (4 Colonne)</h3>
-                    <p class="text-[9px] text-gray-400 uppercase mb-4">Nome | Ruolo | Squadra | Quota</p>
-                    <textarea v-model="bulkText" rows="4" class="w-full rounded-xl border-gray-300 text-xs font-mono bg-gray-50" placeholder="Lautaro Martinez	A	Inter	42"></textarea>
-                    <button @click="processBulkImport" :disabled="bulkForm.processing" class="mt-4 w-full bg-green-600 text-white py-3 rounded-xl font-black uppercase text-xs shadow-lg">Sincronizza Listone</button>
+                    <h3 class="font-black text-xs uppercase mb-2 text-green-600 tracking-widest">Sincronizza da elenco incollato</h3>
+                    <label for="bulk-list" class="block text-xs text-gray-600 mb-4">Nome | Ruolo | Squadra | Quota</label>
+                    <textarea id="bulk-list" v-model="bulkText" :disabled="bulkForm.processing" rows="4" class="w-full rounded-xl border-gray-300 text-xs font-mono bg-gray-50" placeholder="Lautaro Martinez | A | Inter | 42"></textarea>
+                    <button type="button" @click="processBulkImport" :disabled="bulkForm.processing" class="mt-4 w-full bg-green-600 text-white py-3 rounded-xl font-black uppercase text-xs shadow-lg disabled:opacity-60">Sincronizza Listone</button>
+                    <p v-if="bulkError" role="alert" class="mt-3 text-sm text-red-700">{{ bulkError }}</p>
+                    <p v-if="bulkSummary" role="status" class="mt-3 text-sm text-green-800">{{ bulkSummary }}</p>
                 </div>
             </div>
 

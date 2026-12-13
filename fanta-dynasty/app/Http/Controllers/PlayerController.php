@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\{RealPlayer, Roster, PrimaveraRoster, Auction, LineupDetail, Autobid};
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\DB;
 
@@ -37,14 +39,79 @@ class PlayerController extends Controller
         return back(); 
     }
 
-    public function bulkImport(Request $request) { 
-        $list = $request->input('players_list'); 
-        if (is_array($list)) {
-            foreach ($list as $item) { 
-                RealPlayer::updateOrCreate(['name' => trim($item['name'])], ['role' => strtoupper(trim($item['role'])), 'real_team' => trim($item['team']), 'quotation' => (int)($item['quotation'] ?? 1), 'initial_value' => (int)($item['quotation'] ?? 1)]); 
-            } 
-        }
-        return back(); 
+    public function bulkImport(Request $request)
+    {
+        $user = $request->user();
+        abort_unless($user->leagues()->where('leagues.admin_id', $user->id)->exists(), 403);
+
+        $data = $request->validate([
+            'players_list' => ['required', 'array', 'min:1'],
+            'players_list.*.name' => ['required', 'string', 'max:255'],
+            'players_list.*.role' => ['required', 'in:P,D,C,A'],
+            'players_list.*.team' => ['required', 'string', 'max:255'],
+            'players_list.*.quotation' => ['required', 'integer', 'between:0,2147483647'],
+        ], [
+            'players_list.*.quotation.integer' => 'Le quotazioni devono essere numeri interi.',
+        ]);
+
+        $key = fn (string $value): string => Str::lower(Str::squish($value));
+
+        $counts = DB::transaction(function () use ($data, $key): array {
+            $players = RealPlayer::query()->lockForUpdate()->get()->groupBy(fn (RealPlayer $player) => $key($player->name));
+            $counts = ['added' => 0, 'updated' => 0, 'unchanged' => 0];
+            $seen = [];
+
+            foreach ($data['players_list'] as $row) {
+                $name = Str::squish($row['name']);
+                $team = Str::squish($row['team']);
+                $role = $row['role'];
+                $quotation = (int) $row['quotation'];
+                $matches = $players->get($key($name), collect());
+
+                if ($matches->count() > 1) {
+                    $matches = $matches->filter(fn (RealPlayer $player) =>
+                        $player->role === $role && $key($player->real_team) === $key($team)
+                    );
+
+                    if ($matches->count() !== 1) {
+                        throw ValidationException::withMessages([
+                            'players_list' => "Omonimia per {$name}. Verifica ruolo e squadra prima di sincronizzare.",
+                        ]);
+                    }
+                }
+
+                $player = $matches->first();
+                $identity = $player ? 'existing:'.$player->id : 'new:'.$key($name);
+                $rowIdentity = [$key($name), $role, $key($team), $quotation];
+
+                if (isset($seen[$identity])) {
+                    if ($seen[$identity] !== $rowIdentity) {
+                        throw ValidationException::withMessages([
+                            'players_list' => "La lista contiene dati discordanti per {$name}. Correggi le righe e riprova.",
+                        ]);
+                    }
+                    continue;
+                }
+                $seen[$identity] = $rowIdentity;
+
+                if (!$player) {
+                    RealPlayer::create([
+                        'name' => $name, 'role' => $role, 'real_team' => $team,
+                        'quotation' => $quotation, 'initial_value' => $quotation,
+                    ]);
+                    $counts['added']++;
+                } elseif ((int) $player->quotation !== $quotation) {
+                    $player->update(['quotation' => $quotation]);
+                    $counts['updated']++;
+                } else {
+                    $counts['unchanged']++;
+                }
+            }
+
+            return $counts;
+        }, 3);
+
+        return back()->with('message', "Listone sincronizzato. Aggiunti {$counts['added']} · Quote aggiornate {$counts['updated']} · Invariati {$counts['unchanged']}.");
     }
 
     public function massUpdateQuotations(Request $request) { 

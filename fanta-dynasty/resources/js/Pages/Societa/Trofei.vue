@@ -17,7 +17,7 @@ const activeTrophy = ref('');
 
 <template>
     <Head title="Sala trofei" />
-    <AuthenticatedLayout>
+    <AuthenticatedLayout class="trophy-room-layout">
         <div class="societa-page">
             <section class="societa-hero trophy-hero" aria-labelledby="trophy-room-title">
                 <div>
@@ -73,7 +73,19 @@ const activeTrophy = ref('');
 </template>
 
 <style scoped>
-.trophy-hero { display:flex; justify-content:space-between; overflow:visible; }
+.trophy-room-layout {
+    background: linear-gradient(90deg, #040811ad, #0913231c 50%, #040811ad),
+        #080e19 url('/images/trophy-room.webp') center top / cover no-repeat;
+}
+.trophy-room-layout::before { display:none; }
+.trophy-room-layout :deep(.competition-theme-content) {
+    width:100%; max-width:none; margin:0; border:0; background:transparent;
+}
+.trophy-room-layout .societa-page { padding-bottom:56px; }
+.trophy-hero {
+    display:flex; justify-content:space-between; overflow:visible;
+    background:#101a2cde; border:1px solid #8da1c576;
+}
 .trophy-hero::after { display:none; }
 .trophy-shelf { display:flex; justify-content:flex-end; gap:12px; }
 .trophy-icon { position:relative; flex-shrink:0; display:grid; place-items:center; width:76px; height:76px; border-radius:11px; }
@@ -89,21 +101,28 @@ const activeTrophy = ref('');
     font-size:.73rem; font-weight:750; white-space:nowrap; pointer-events:none;
 }
 .trophy-icon:hover .trophy-tip, .trophy-icon:focus-visible .trophy-tip, .trophy-icon[aria-expanded='true'] .trophy-tip { visibility:visible; }
-.trophy-gallery-panel { margin-top:17px; border:1px solid #dce4ef; border-radius:14px; background:#fff; }
+.trophy-gallery-panel {
+    margin-top:clamp(28px, 7vw, 105px); border:1px solid #8da1c576;
+    border-radius:14px; background:#0b1528d9; color:#f4f7ff;
+}
 .trophy-gallery-header { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:8px; padding:13px 15px; }
+.trophy-gallery-header label { color:#d5e0f6; }
+.trophy-gallery-header select { color:#152641; background:#e8effb; }
 .trophy-gallery { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:13px; padding:2px 15px 16px; }
 .trophy-card { text-align:center; overflow:hidden; border:1px solid var(--trophy-edge); border-radius:11px; }
-.trophy-card[data-competition='campionato'] { --trophy-color:#f1f6e8; --trophy-edge:#dbe5cc; --trophy-ink:#365318; }
-.trophy-card[data-competition='coppa'] { --trophy-color:#fcebf1; --trophy-edge:#edcfda; --trophy-ink:#7c2d4d; }
-.trophy-card[data-competition='champions'] { --trophy-color:#edf0fd; --trophy-edge:#d7def6; --trophy-ink:#323e94; }
-.trophy-card[data-competition='europa'] { --trophy-color:#fff1e0; --trophy-edge:#efd9be; --trophy-ink:#854616; }
-.trophy-display { display:grid; place-items:center; min-height:130px; background:radial-gradient(ellipse at 50% 70%, #fff, var(--trophy-color) 76%); }
+.trophy-card[data-competition='campionato'] { --trophy-edge:#dbe5cc; }
+.trophy-card[data-competition='coppa'] { --trophy-edge:#edcfda; }
+.trophy-card[data-competition='champions'] { --trophy-edge:#d7def6; }
+.trophy-card[data-competition='europa'] { --trophy-edge:#efd9be; }
+.trophy-display { display:grid; place-items:center; min-height:130px; background:radial-gradient(ellipse at 50% 70%, #344966, #182740 76%); }
 .trophy-display svg { width:74px; height:86px; filter:drop-shadow(0 6px 6px #20365738); }
-figcaption { padding:9px; background:var(--trophy-color); color:var(--trophy-ink); font-weight:780; }
+figcaption { padding:9px; background:#182740; color:#f4f7ff; font-weight:780; }
 figcaption small { display:block; font-size:.75rem; font-weight:650; }
-.trophy-empty { margin:20px auto 0; padding:56px 10px; text-align:center; color:#52647a; font-size:clamp(1.05rem,3vw,1.35rem); font-style:italic; }
+.trophy-gallery-panel .societa-empty { color:#d5e0f6; }
+.trophy-empty { margin:20px auto 0; padding:56px 10px; text-align:center; color:#f1e4ce; font-size:clamp(1.05rem,3vw,1.35rem); font-style:italic; text-shadow:0 2px 6px #000; }
 
 @media (max-width:640px) {
+    .trophy-gallery-panel { margin-top:32px; }
     .trophy-hero { flex-direction:column; align-items:flex-start; gap:6px; }
     .trophy-shelf { justify-content:flex-start; flex-wrap:wrap; gap:3px; }
     .trophy-icon { width:60px; height:62px; }
