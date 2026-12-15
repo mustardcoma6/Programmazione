@@ -11,8 +11,16 @@ const openSocieta = ref(false);
 const openLega = ref(false);
 const openTrasferimenti = ref(false);
 
-const user = usePage().props.auth.user;
-const leagues = computed(() => usePage().props.leagues || []);
+const page = usePage();
+const user = page.props.auth.user;
+const leagues = computed(() => page.props.leagues || []);
+const isDashboard = computed(() => page.component === 'Dashboard');
+const competitionTheme = computed(() => {
+    const competition = isDashboard.value
+        ? page.props.fixtureBanner?.main?.competition
+        : page.props.competitionTheme;
+    return ['champions', 'europa', 'coppa'].includes(competition) ? competition : undefined;
+});
 const hasLeague = computed(() => leagues.value.length > 0);
 const isAdmin = computed(() => hasLeague.value && leagues.value[0]?.admin_id === user.id);
 
@@ -52,7 +60,11 @@ const gestioneLinks = [
 </script>
 
 <template>
-    <div class="min-h-screen font-sans">
+    <div
+        class="min-h-screen font-sans"
+        :class="{ 'competition-theme': competitionTheme }"
+        :data-competition-theme="competitionTheme"
+    >
         <nav class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-50">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex justify-between h-16">
@@ -164,6 +176,8 @@ const gestioneLinks = [
                 </div>
             </div>
         </nav>
-        <main><slot /></main>
+        <main :class="{ 'competition-theme-content': competitionTheme && !isDashboard }">
+            <slot />
+        </main>
     </div>
 </template>

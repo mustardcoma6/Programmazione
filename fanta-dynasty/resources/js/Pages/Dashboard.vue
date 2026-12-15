@@ -38,7 +38,6 @@ const fixtureRound = (fixture) => fixture.is_formula ? fixture.phase.split(' · 
     <Head title="Dashboard" />
     <AuthenticatedLayout
         :class="{ 'dashboard-cup': cupCompetitions.includes(fixtureBanner?.main?.competition) }"
-        :data-home-competition="fixtureBanner?.main?.competition"
     >
         <main class="dashboard">
             <template v-if="myData">
@@ -493,51 +492,6 @@ const fixtureRound = (fixture) => fixture.is_formula ? fixture.phase.split(' · 
     .title-card h3 { font-size:.8rem; }
     .title-card p { font-size:1rem; line-height:1.35; }
     .title-card .probability-bar { margin-top:5px; height:5px; }
-}
-
-.dashboard-cup[data-home-competition="champions"] {
-    --home-light: #17345e;
-    --home-dark: #07152d;
-    --home-surface: #dce7f8;
-    --home-border: #b8cdea;
-    --home-ink: #11274b;
-    --home-accent: #a9c8ff;
-}
-
-.dashboard-cup[data-home-competition="europa"] {
-    --home-light: #a04720;
-    --home-dark: #391a12;
-    --home-surface: #f9e3ce;
-    --home-border: #efc29c;
-    --home-ink: #4b2519;
-    --home-accent: #ffcb9c;
-}
-
-.dashboard-cup[data-home-competition="coppa"] {
-    --home-light: #74273e;
-    --home-dark: #2d101f;
-    --home-surface: #f4dce2;
-    --home-border: #e7b5c3;
-    --home-ink: #502138;
-    --home-accent: #ffc0d0;
-}
-
-.dashboard-cup {
-    position: relative;
-    isolation: isolate;
-    background: linear-gradient(145deg, var(--home-light), var(--home-dark) 92%);
-}
-
-.dashboard-cup::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background: url('/images/football-pitches.webp') repeat center top / 624px 424px;
-    filter: invert(1) brightness(2.5);
-    mix-blend-mode: screen;
-    opacity: .65;
 }
 
 .dashboard-cup .section-title { color: #fff; }

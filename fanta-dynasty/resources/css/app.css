@@ -13,3 +13,65 @@
 .role-D { color: #006400 !important; font-weight: 900; } /* Verde Scuro */
 .role-C { color: #1e40af !important; font-weight: 900; } /* Blu */
 .role-A { color: #dc2626 !important; font-weight: 900; } /* Rosso */
+
+.competition-theme[data-competition-theme="champions"] {
+    --home-light: #17345e;
+    --home-dark: #07152d;
+    --home-surface: #dce7f8;
+    --home-border: #b8cdea;
+    --home-ink: #11274b;
+    --home-accent: #a9c8ff;
+}
+
+.competition-theme[data-competition-theme="europa"] {
+    --home-light: #a04720;
+    --home-dark: #391a12;
+    --home-surface: #f9e3ce;
+    --home-border: #efc29c;
+    --home-ink: #4b2519;
+    --home-accent: #ffcb9c;
+}
+
+.competition-theme[data-competition-theme="coppa"] {
+    --home-light: #74273e;
+    --home-dark: #2d101f;
+    --home-surface: #f4dce2;
+    --home-border: #e7b5c3;
+    --home-ink: #502138;
+    --home-accent: #ffc0d0;
+}
+
+.competition-theme {
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(145deg, var(--home-light), var(--home-dark) 92%);
+}
+
+.competition-theme::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: url('/images/football-pitches.webp') repeat center top / 624px 424px;
+    filter: invert(1) brightness(2.5);
+    mix-blend-mode: screen;
+    opacity: .65;
+}
+
+.competition-theme-content {
+    width: calc(100% - 24px);
+    max-width: 1280px;
+    margin: 16px auto 0;
+    border: 1px solid var(--home-border);
+    border-radius: 18px;
+    background: color-mix(in srgb, white 87%, var(--home-surface));
+}
+
+@media (max-width: 640px) {
+    .competition-theme-content {
+        width: calc(100% - 16px);
+        margin-top: 10px;
+        border-radius: 14px;
+    }
+}

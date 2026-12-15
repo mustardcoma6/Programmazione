@@ -77,6 +77,13 @@ const activeTrophy = ref('');
     background: linear-gradient(90deg, #040811ad, #0913231c 50%, #040811ad),
         #080e19 url('/images/trophy-room.webp') center top / cover no-repeat;
 }
+.trophy-room-layout.competition-theme {
+    background-image:
+        linear-gradient(145deg, color-mix(in srgb, var(--home-light) 60%, transparent),
+            color-mix(in srgb, var(--home-dark) 67%, transparent) 92%),
+        linear-gradient(90deg, #040811ad, #0913231c 50%, #040811ad),
+        url('/images/trophy-room.webp');
+}
 .trophy-room-layout::before { display:none; }
 .trophy-room-layout :deep(.competition-theme-content) {
     width:100%; max-width:none; margin:0; border:0; background:transparent;
