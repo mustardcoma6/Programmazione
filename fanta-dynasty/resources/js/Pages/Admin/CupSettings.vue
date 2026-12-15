@@ -11,14 +11,8 @@ const europe = ['champions', 'europa'];
 const config = reactive(Object.fromEntries(europe.map(name => [
     name + '_teams', props.cupSettings?.[name + '_teams']?.map(Number) ?? [],
 ])));
-const rounds = computed(() => {
-    const european = props.cups.champions;
-    const playoffRounds = [...european.playoffs.semifinals, european.playoffs.final]
-        .flatMap(tie => tie.legs.map(leg => leg.series_round));
-    return [...new Set([...Object.keys(european.days).map(Number), ...playoffRounds, ...Object.keys(props.cups.coppa.days).map(Number)])]
-        .sort((a, b) => a - b);
-});
-const round = ref(rounds.value[0]);
+const rounds = Array.from({ length: 38 }, (_, index) => index + 1);
+const round = ref(null);
 const drafts = ref([]);
 const file = ref(null);
 const preview = ref([]);
@@ -38,6 +32,11 @@ function bindDraw(tie) {
 }
 
 watch(() => [round.value, props.scores], () => {
+    if (round.value == null) {
+        drafts.value = [];
+        return;
+    }
+
     const saved = new Map(props.scores.filter(entry => entry.series_round === round.value).map(entry => [entry.participant_id, entry.fantasy_score]));
     drafts.value = props.teams.map(team => ({
         id: team.id, name: team.team_name, fantasy_score: saved.get(team.id) ?? '', original: saved.get(team.id) ?? '',
@@ -153,16 +152,17 @@ function saveDraw() {
                 <fieldset :disabled="status.busy">
                     <label class="text-sm font-bold">Giornata di Serie A
                         <select v-model="round" class="ml-2 rounded-lg border-slate-300 text-sm">
+                            <option :value="null" disabled>Seleziona giornata</option>
                             <option v-for="day in rounds" :key="day" :value="day">{{ day }}ª giornata</option>
                         </select>
                     </label>
-                    <div class="my-4 grid gap-2 sm:grid-cols-2">
+                    <div v-if="round !== null" class="my-4 grid gap-2 sm:grid-cols-2">
                         <label v-for="item in drafts" :key="item.id" class="flex items-center justify-between gap-2 rounded bg-slate-50 p-2 text-sm">
                             {{ item.name }}
                             <input v-model="item.fantasy_score" :aria-label="'Fantapunteggio ' + item.name" type="number" step=".01" min="0" max="999.99" class="number">
                         </label>
                     </div>
-                    <button class="button" :disabled="!changedScores.length || status.busy">Salva giornata</button>
+                    <button v-if="round !== null" class="button" :disabled="!changedScores.length || status.busy">Salva giornata</button>
                 </fieldset>
             </form>
         </section>
