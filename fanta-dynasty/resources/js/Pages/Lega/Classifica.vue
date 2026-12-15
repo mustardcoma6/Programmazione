@@ -10,6 +10,11 @@ const isLeague = computed(() => competition.value === 'campionato');
 const isItalian = computed(() => competition.value === 'coppa');
 const isEuropean = computed(() => ['champions', 'europa'].includes(competition.value));
 const cup = computed(() => props.cups[competition.value]);
+const teamCompetitions = computed(() => Object.fromEntries(
+    ['europa', 'champions'].flatMap(key =>
+        Object.keys(props.cups?.[key]?.teams ?? {}).map(id => [id, key])
+    )
+));
 const rounds = computed(() => Object.keys(cup.value?.days ?? {}).map(Number));
 const selectedDay = ref(null);
 const round = computed(() => rounds.value.includes(selectedDay.value) ? selectedDay.value
@@ -58,7 +63,23 @@ const teamInitials = name => name.trim().slice(0, 3).toUpperCase();
                         <thead class="bg-slate-100"><tr><th class="p-3">Pos.</th><th class="p-3">Squadra</th><th class="p-3 text-right">Giocate</th><th class="p-3 text-right">Punti</th><th class="p-3 text-right">Totale</th></tr></thead>
                         <tbody class="divide-y divide-slate-100">
                             <tr v-for="(team, index) in leagueTable" :key="team.id" :class="{ 'bg-indigo-50 font-bold text-indigo-900': team.id === myTeamId }">
-                                <td class="p-3">{{ index + 1 }}</td><th scope="row" class="p-3">{{ team.team_name }}</th><td class="p-3 text-right">{{ team.games_played }}</td><td class="p-3 text-right">{{ team.league_points }}</td><td class="p-3 text-right">{{ number.format(team.total_points) }}</td>
+                                <td class="p-3">{{ index + 1 }}</td>
+                                <th scope="row" class="p-3">
+                                    <span class="flex items-center gap-2">
+                                        <span class="grid h-6 w-6 shrink-0 place-items-center">
+                                            <img
+                                                v-if="teamCompetitions[team.id]"
+                                                :src="`/images/competitions/${teamCompetitions[team.id]}-badge.png`"
+                                                :alt="competitions[teamCompetitions[team.id]].name"
+                                                class="h-5 w-5 object-contain"
+                                                width="20"
+                                                height="20"
+                                            >
+                                        </span>
+                                        {{ team.team_name }}
+                                    </span>
+                                </th>
+                                <td class="p-3 text-right">{{ team.games_played }}</td><td class="p-3 text-right">{{ team.league_points }}</td><td class="p-3 text-right">{{ number.format(team.total_points) }}</td>
                             </tr>
                         </tbody>
                     </table>
